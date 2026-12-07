@@ -2,574 +2,2067 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>猜数字小游戏</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>八合一街机厅 · NEO ARCADE</title>
 <style>
-  /* SECTION: reset */
-  *, *::before, *::after { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; }
-  body {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 28px 18px;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
-                 "Hiragino Sans GB", "Microsoft YaHei", "Apple SD Gothic Neo",
-                 "Malgun Gothic", system-ui, sans-serif;
-    color: #1e1b4b;
-    background: linear-gradient(165deg, #eef2ff 0%, #f8f5ff 42%, #ecfeff 100%);
-    background-attachment: fixed;
-  }
+/* ============ TOKENS ============ */
+:root{
+  --ink:#111111;
+  --paper:#FFFDF5;
+  --yellow:#FFD93D;
+  --purple:#7B4DFF;
+  --mint:#2EE6A8;
+  --pink:#FF5D8F;
+  --cyan:#4DD4FF;
+  --orange:#FF8A3D;
+  --lime:#C6FF3D;
+  --font:"Arial Black","Helvetica Neue",Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  --shadow:6px 6px 0 var(--ink);
+  --shadow-sm:4px 4px 0 var(--ink);
+  --shadow-lg:9px 9px 0 var(--ink);
+  --bd:3px solid var(--ink);
+}
 
-  /* SECTION: layout */
-  .page { width: 100%; max-width: 480px; min-width: 0; }
-  .card {
-    position: relative;
-    background: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.9);
-    border-radius: 26px;
-    padding: 26px 24px 28px;
-    box-shadow: 0 28px 60px -30px rgba(49, 46, 129, 0.45),
-                0 2px 6px rgba(30, 27, 75, 0.05);
-    overflow: hidden;
-  }
-  .card::before {
-    content: "";
-    position: absolute;
-    inset: -60% 45% 55% -25%;
-    background: radial-gradient(circle at 30% 30%, rgba(129, 140, 248, 0.35), transparent 65%);
-    pointer-events: none;
-  }
-  .card > * { position: relative; }
+/* ============ RESET ============ */
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--font);
+  font-weight:800;
+  color:var(--ink);
+  background:var(--yellow);
+  -webkit-font-smoothing:antialiased;
+  line-height:1.5;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+h1,h2,h3,h4,p,ul{margin:0;padding:0}
+button{font-family:inherit;font-weight:900;color:var(--ink)}
+.hidden{display:none !important}
 
-  /* SECTION: topbar */
-  .topbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-bottom: 18px;
-  }
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    color: #4338ca;
-    background: #eef2ff;
-    border: 1px solid #ddd6fe;
-    border-radius: 999px;
-    white-space: nowrap;
-  }
-  .badge-dot {
-    width: 6px; height: 6px; border-radius: 50%;
-    background: #6366f1;
-    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
-  }
+.shell{max-width:1120px;margin:0 auto;padding:24px 18px 56px}
 
-  /* SECTION: language switcher */
-  .lang {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-  }
-  .lang-label {
-    font-size: 12.5px;
-    font-weight: 600;
-    color: #64748b;
-    white-space: nowrap;
-  }
-  .select-wrap { position: relative; display: inline-flex; min-width: 0; }
-  .select-wrap select {
-    appearance: none;
-    -webkit-appearance: none;
-    font: inherit;
-    font-size: 14px;
-    font-weight: 600;
-    color: #3730a3;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 11px;
-    padding: 9px 34px 9px 12px;
-    min-width: 0;
-    max-width: 100%;
-    cursor: pointer;
-    transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
-  }
-  .select-wrap select:hover { background: #f1f5f9; border-color: #c7d2fe; }
-  .select-wrap select:focus-visible {
-    outline: none;
-    border-color: #6366f1;
-    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.16);
-  }
-  .select-wrap::after {
-    content: "";
-    position: absolute;
-    right: 13px;
-    top: 50%;
-    width: 8px; height: 8px;
-    margin-top: -5px;
-    border-right: 2px solid #6366f1;
-    border-bottom: 2px solid #6366f1;
-    transform: rotate(45deg);
-    pointer-events: none;
-  }
+/* ============ HERO ============ */
+.hero{
+  position:relative;
+  background:var(--paper);
+  border:var(--bd);
+  box-shadow:var(--shadow-lg);
+  padding:26px 24px 28px;
+  margin-bottom:34px;
+}
+.hero-top{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tag{
+  display:inline-block;
+  font-size:11px;
+  letter-spacing:.12em;
+  padding:5px 10px;
+  border:var(--bd);
+  background:var(--mint);
+  box-shadow:3px 3px 0 var(--ink);
+}
+.tag-alt{background:var(--cyan)}
+.hero h1{
+  font-size:clamp(34px,7.4vw,64px);
+  line-height:.98;
+  letter-spacing:-.02em;
+  text-transform:uppercase;
+}
+.hero h1 .hl{
+  display:inline-block;
+  background:var(--purple);
+  color:#fff;
+  padding:2px 10px 6px;
+  border:var(--bd);
+  box-shadow:var(--shadow-sm);
+  margin-top:8px;
+}
+.hero-sub{
+  margin-top:16px;
+  max-width:56ch;
+  font-size:14px;
+  font-weight:700;
+  line-height:1.7;
+  color:#2b2b2b;
+}
 
-  /* SECTION: heading */
-  h1 {
-    font-size: clamp(22px, 6.2vw, 27px);
-    line-height: 1.3;
-    letter-spacing: -0.01em;
-    margin: 0 0 8px;
-    font-weight: 700;
-  }
-  .subtitle {
-    margin: 0 0 22px;
-    font-size: 14px;
-    line-height: 1.65;
-    color: #64748b;
-  }
+/* ============ SECTION HEAD ============ */
+.sec-head{
+  display:flex;
+  align-items:baseline;
+  gap:14px;
+  flex-wrap:wrap;
+  margin-bottom:18px;
+}
+.sec-head h2{
+  font-size:clamp(20px,3.4vw,26px);
+  text-transform:uppercase;
+  letter-spacing:-.01em;
+  background:var(--ink);
+  color:var(--yellow);
+  padding:4px 12px;
+  border:var(--bd);
+  box-shadow:var(--shadow-sm);
+}
+.sec-sub{
+  font-size:11px;
+  letter-spacing:.16em;
+  padding:4px 8px;
+  border:var(--bd);
+  background:#fff;
+}
 
-  /* SECTION: form */
-  .form {
-    display: flex;
-    gap: 10px;
-    align-items: stretch;
-    margin-bottom: 16px;
-  }
-  .input {
-    flex: 1 1 auto;
-    min-width: 0;
-    font: inherit;
-    font-size: 16px;
-    font-weight: 600;
-    color: #1e1b4b;
-    background: #f8fafc;
-    border: 1.5px solid #e2e8f0;
-    border-radius: 14px;
-    padding: 14px 16px;
-    min-height: 50px;
-    transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
-    -moz-appearance: textfield;
-  }
-  .input::-webkit-outer-spin-button,
-  .input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-  .input::placeholder { color: #a3aed0; font-weight: 500; }
-  .input:focus {
-    outline: none;
-    background: #ffffff;
-    border-color: #6366f1;
-    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
-  }
-  .input:disabled { color: #94a3b8; background: #f1f5f9; cursor: not-allowed; }
+/* ============ GRID / CARDS ============ */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(245px,1fr));
+  gap:20px;
+}
+.card{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  background:var(--paper);
+  border:var(--bd);
+  box-shadow:var(--shadow);
+  padding:0 0 16px;
+  cursor:pointer;
+  text-align:left;
+  transition:transform .12s ease, box-shadow .12s ease;
+  will-change:transform;
+  overflow:hidden;
+}
+.card:hover,
+.card:focus-visible{
+  transform:translate(6px,6px);
+  box-shadow:0 0 0 var(--ink);
+  outline:none;
+}
+.card:active{
+  transform:translate(6px,6px);
+  box-shadow:0 0 0 var(--ink);
+}
+.card-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:10px 12px;
+  border-bottom:var(--bd);
+  background:var(--card,var(--purple));
+}
+.card-no{
+  font-size:13px;
+  letter-spacing:.08em;
+  color:#fff;
+  background:var(--ink);
+  padding:2px 8px;
+}
+.card-badge{
+  font-size:10px;
+  letter-spacing:.12em;
+  background:#fff;
+  border:2px solid var(--ink);
+  padding:2px 7px;
+}
+.card h3{
+  font-size:20px;
+  letter-spacing:-.01em;
+  padding:16px 16px 6px;
+}
+.card-desc{
+  font-size:12.5px;
+  font-weight:700;
+  line-height:1.6;
+  color:#3a3a3a;
+  padding:0 16px;
+  flex:1 1 auto;
+}
+.card-cta{
+  margin:14px 16px 0;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font-size:12px;
+  letter-spacing:.1em;
+  border-top:2px dashed var(--ink);
+  padding-top:10px;
+}
+.card-cta .arrow{font-size:16px}
 
-  .btn {
-    flex: 0 0 auto;
-    font: inherit;
-    font-size: 15px;
-    font-weight: 650;
-    color: #ffffff;
-    background: linear-gradient(180deg, #6366f1, #4f46e5);
-    border: none;
-    border-radius: 14px;
-    padding: 0 22px;
-    min-height: 50px;
-    min-width: 96px;
-    cursor: pointer;
-    box-shadow: 0 10px 20px -10px rgba(79, 70, 229, 0.85);
-    transition: transform 0.14s ease, box-shadow 0.18s ease, filter 0.18s ease;
-  }
-  .btn:hover { filter: brightness(1.05); box-shadow: 0 14px 24px -10px rgba(79, 70, 229, 0.9); }
-  .btn:active { transform: translateY(1px) scale(0.99); }
-  .btn:focus-visible { outline: 3px solid rgba(99, 102, 241, 0.45); outline-offset: 2px; }
-  .btn:disabled {
-    background: #cbd5e1;
-    box-shadow: none;
-    color: #f8fafc;
-    cursor: not-allowed;
-    filter: none;
-  }
+/* ============ BUTTONS ============ */
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  font-size:13px;
+  letter-spacing:.06em;
+  padding:11px 16px;
+  background:var(--mint);
+  border:var(--bd);
+  box-shadow:var(--shadow-sm);
+  cursor:pointer;
+  transition:transform .1s ease, box-shadow .1s ease, background .12s ease;
+  white-space:nowrap;
+  user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.btn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)}
+.btn-sm{padding:9px 13px;font-size:12px}
+.btn-pink{background:var(--pink);color:#fff}
+.btn-purple{background:var(--purple);color:#fff}
 
-  /* SECTION: feedback */
-  .feedback {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    min-height: 24px;
-    margin: 0 0 14px;
-    font-size: 15px;
-    font-weight: 600;
-    line-height: 1.5;
-    color: #64748b;
-    transition: color 0.2s ease;
-    word-break: break-word;
-  }
-  .feedback::before {
-    content: "";
-    flex: 0 0 auto;
-    width: 8px; height: 8px;
-    border-radius: 50%;
-    background: currentColor;
-    opacity: 0.55;
-  }
-  .feedback.is-low,
-  .feedback.is-high { color: #dc2626; }
-  .feedback.is-win { color: #16a34a; }
-  .feedback.is-invalid { color: #d97706; }
+/* ============ STAGE ============ */
+.stage-card{
+  background:var(--paper);
+  border:var(--bd);
+  box-shadow:var(--shadow-lg);
+  padding:18px 18px 22px;
+}
+.stage-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  border-bottom:var(--bd);
+  padding-bottom:14px;
+  margin-bottom:16px;
+}
+.stage-title{display:flex;align-items:center;gap:10px;min-width:0}
+.stage-title .no{
+  font-size:12px;
+  background:var(--ink);
+  color:var(--yellow);
+  padding:3px 8px;
+}
+.stage-title h2{font-size:clamp(18px,3.6vw,24px);letter-spacing:-.01em}
 
-  /* SECTION: stats */
-  .stats {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-    padding-top: 14px;
-    border-top: 1px dashed #e2e8f0;
-  }
-  .stat-text {
-    font-size: 13.5px;
-    font-weight: 600;
-    color: #475569;
-    min-width: 0;
-  }
-  .stat-value {
-    display: inline-block;
-    min-width: 22px;
-    font-size: 17px;
-    font-weight: 700;
-    color: #4338ca;
-    text-align: center;
-  }
-  .restart {
-    font: inherit;
-    font-size: 13.5px;
-    font-weight: 650;
-    color: #4338ca;
-    background: #eef2ff;
-    border: 1px solid #ddd6fe;
-    border-radius: 11px;
-    padding: 10px 16px;
-    min-height: 42px;
-    cursor: pointer;
-    transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
-  }
-  .restart:hover { background: #e0e7ff; border-color: #c7d2fe; }
-  .restart:active { transform: translateY(1px); }
-  .restart:focus-visible { outline: 3px solid rgba(99, 102, 241, 0.4); outline-offset: 2px; }
-  .restart[hidden] { display: none; }
+.scorebar{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:18px;
+}
+.score-item{
+  flex:1 1 120px;
+  min-width:0;
+  border:var(--bd);
+  box-shadow:4px 4px 0 var(--ink);
+  background:#fff;
+  padding:8px 12px;
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:8px;
+}
+.score-item span{font-size:11px;letter-spacing:.1em;color:#555}
+.score-item b{font-size:18px;letter-spacing:-.01em}
+.score-item.info{flex:2 1 220px}
+.score-item.info b{font-size:13px;text-align:right;line-height:1.4}
 
-  /* SECTION: animation */
-  @keyframes shake {
-    0%, 100% { transform: translateX(0); }
-    20% { transform: translateX(-6px); }
-    40% { transform: translateX(6px); }
-    60% { transform: translateX(-4px); }
-    80% { transform: translateX(4px); }
-  }
-  @keyframes pop {
-    0% { transform: scale(0.97); }
-    55% { transform: scale(1.02); }
-    100% { transform: scale(1); }
-  }
-  .shake { animation: shake 0.36s ease; }
-  .pop { animation: pop 0.42s ease; }
+.game-mount{
+  border:var(--bd);
+  background:#fff;
+  box-shadow:inset 0 0 0 4px #fff;
+  padding:16px;
+}
+.board-wrap{display:flex;justify-content:center}
 
-  @media (prefers-reduced-motion: reduce) {
-    .shake, .pop { animation: none; }
-  }
+/* canvas */
+.cv{
+  display:block;
+  width:100%;
+  max-width:400px;
+  height:auto;
+  border:var(--bd);
+  background:var(--paper);
+  touch-action:none;
+  image-rendering:pixelated;
+}
+.cv-narrow{max-width:300px}
 
-  /* SECTION: responsive */
-  @media (max-width: 420px) {
-    .card { padding: 22px 18px 24px; border-radius: 22px; }
-    .form { flex-wrap: wrap; }
-    .input { flex: 1 1 100%; }
-    .btn { flex: 1 1 100%; width: 100%; min-width: 0; }
-    .topbar { gap: 10px; }
-    .lang { margin-left: auto; }
-  }
+/* hint */
+.hint{
+  margin-top:14px;
+  font-size:11.5px;
+  font-weight:700;
+  line-height:1.65;
+  color:#3d3d3d;
+  border-left:6px solid var(--purple);
+  background:#fff;
+  padding:8px 12px;
+  border-top:2px solid var(--ink);
+  border-right:2px solid var(--ink);
+  border-bottom:2px solid var(--ink);
+}
+
+/* dpad */
+.dpad{
+  display:grid;
+  grid-template-columns:repeat(3,64px);
+  grid-template-rows:repeat(2,52px);
+  gap:8px;
+  justify-content:center;
+  margin:16px auto 0;
+}
+.dbtn{
+  border:var(--bd);
+  background:var(--paper);
+  box-shadow:var(--shadow-sm);
+  font-size:16px;
+  cursor:pointer;
+  transition:transform .1s ease, box-shadow .1s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.dbtn:hover{background:var(--cyan)}
+.dbtn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)}
+.dbtn.up{grid-column:2;grid-row:1}
+.dbtn.left{grid-column:1;grid-row:2}
+.dbtn.down{grid-column:2;grid-row:2}
+.dbtn.right{grid-column:3;grid-row:2}
+
+/* tetris keys */
+.tet-keys{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  justify-content:center;
+  margin-top:14px;
+}
+
+/* ============ 2048 ============ */
+.board2048{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:8px;
+  width:min(100%,380px);
+  margin:0 auto;
+  background:var(--ink);
+  border:var(--bd);
+  box-shadow:var(--shadow);
+  padding:8px;
+}
+.c2048{
+  aspect-ratio:1/1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:clamp(16px,4.4vw,26px);
+  letter-spacing:-.03em;
+  border:2px solid var(--ink);
+}
+.c2048.empty{background:#FFF8E7}
+
+/* ============ MINESWEEPER ============ */
+.ms-grid{
+  display:grid;
+  grid-template-columns:repeat(9,1fr);
+  gap:4px;
+  width:min(100%,360px);
+  margin:0 auto;
+  background:var(--ink);
+  border:var(--bd);
+  box-shadow:var(--shadow);
+  padding:4px;
+}
+.mcell{
+  aspect-ratio:1/1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:clamp(12px,3.2vw,16px);
+  font-weight:900;
+  background:var(--yellow);
+  border:2px solid var(--ink);
+  cursor:pointer;
+  user-select:none;
+  -webkit-tap-highlight-color:transparent;
+  padding:0;
+  line-height:1;
+}
+.mcell:hover{background:var(--lime)}
+.mcell.open{background:#fff;cursor:default}
+.mcell.open:hover{background:#fff}
+.mcell.flag{background:var(--pink);color:#fff}
+.mcell.boom{background:var(--ink);color:var(--yellow)}
+.mcell.boom:hover{background:var(--ink)}
+.mcell[data-n="1"]{color:#3D6BFF}
+.mcell[data-n="2"]{color:#0E9F6E}
+.mcell[data-n="3"]{color:#FF3D7F}
+.mcell[data-n="4"]{color:#7B4DFF}
+.mcell[data-n="5"]{color:#B45309}
+.mcell[data-n="6"]{color:#0FA3B1}
+.mcell[data-n="7"]{color:#111}
+.mcell[data-n="8"]{color:#666}
+
+/* ============ MEMORY ============ */
+.mem-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:8px;
+  width:min(100%,360px);
+  margin:0 auto;
+  background:var(--ink);
+  border:var(--bd);
+  box-shadow:var(--shadow);
+  padding:8px;
+}
+.mcard{
+  aspect-ratio:1/1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:clamp(20px,5.4vw,30px);
+  border:2px solid var(--ink);
+  background:var(--purple);
+  color:transparent;
+  cursor:pointer;
+  transition:background .12s ease, transform .1s ease;
+  -webkit-tap-highlight-color:transparent;
+  padding:0;
+}
+.mcard::after{content:"?";color:rgba(255,255,255,.55);font-size:18px}
+.mcard.flipped{background:#fff;color:var(--ink)}
+.mcard.flipped::after{content:none}
+.mcard.matched{background:var(--mint);color:var(--ink);box-shadow:inset 0 0 0 3px var(--ink)}
+.mcard.matched::after{content:none}
+
+/* ============ PUZZLE 15 ============ */
+.puz-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:8px;
+  width:min(100%,360px);
+  margin:0 auto;
+  background:var(--ink);
+  border:var(--bd);
+  box-shadow:var(--shadow);
+  padding:8px;
+}
+.ptile{
+  aspect-ratio:1/1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:clamp(18px,5vw,26px);
+  background:var(--paper);
+  border:2px solid var(--ink);
+  cursor:pointer;
+  transition:transform .08s ease, box-shadow .08s ease, background .12s ease;
+  -webkit-tap-highlight-color:transparent;
+  padding:0;
+}
+.ptile:hover{background:var(--cyan)}
+.ptile:active{transform:translate(2px,2px)}
+.ptile.blank{background:var(--ink);border-color:var(--ink);cursor:default}
+.ptile.blank:hover{background:var(--ink)}
+.ptile.ok{background:var(--mint)}
+
+/* ============ FOOTER ============ */
+footer{
+  margin-top:40px;
+  border:var(--bd);
+  box-shadow:var(--shadow);
+  background:#fff;
+  padding:16px 18px;
+  font-size:11.5px;
+  font-weight:700;
+  color:#333;
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:600px){
+  .shell{padding:16px 12px 44px}
+  .hero{padding:20px 16px 22px;margin-bottom:26px}
+  .card{padding-bottom:14px}
+  .stage-card{padding:14px 12px 18px}
+  .game-mount{padding:10px}
+  .score-item{padding:7px 10px}
+  .scorebar{gap:8px}
+  .dpad{grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,48px)}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none !important;animation:none !important}
+}
 </style>
 </head>
 <body>
-  <!-- SECTION: layout -->
-  <div class="page">
-    <main class="card">
+<div class="shell">
 
-      <!-- SECTION: topbar -->
-      <div class="topbar">
-        <span class="badge"><span class="badge-dot"></span><span id="rangeBadge">1 – 100</span></span>
+  <header class="hero">
+    <div class="hero-top">
+      <span class="tag">8 GAMES · 1 PAGE</span>
+      <span class="tag tag-alt">NO FRAMEWORK</span>
+      <span class="tag" style="background:var(--pink);color:#fff">纯前端</span>
+    </div>
+    <h1>八合一<br><span class="hl">街机厅</span></h1>
+    <p class="hero-sub">八款经典小游戏装进一个页面，键盘、鼠标、触屏都能玩。没有加载条，没有广告，点开就开局。</p>
+  </header>
 
-        <!-- SECTION: language switcher -->
-        <div class="lang">
-          <label class="lang-label" for="langSelect" id="langLabel">语言</label>
-          <span class="select-wrap">
-            <select id="langSelect" aria-label="语言 / Language / 언어">
-              <option value="zh">中文</option>
-              <option value="en">English</option>
-              <option value="ko">한국어</option>
-            </select>
-          </span>
+  <main>
+    <section id="home">
+      <div class="sec-head">
+        <h2>选择游戏</h2>
+        <span class="sec-sub">PICK YOUR GAME</span>
+      </div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <section id="stage" class="hidden">
+      <div class="stage-card">
+        <div class="stage-head">
+          <button class="btn btn-sm" id="backBtn" type="button">◀ 返回</button>
+          <div class="stage-title">
+            <span class="no" id="gameNo">01</span>
+            <h2 id="gameName">贪吃蛇</h2>
+          </div>
+          <button class="btn btn-sm btn-pink" id="restartBtn" type="button">重开</button>
         </div>
+        <div class="scorebar">
+          <div class="score-item"><span>得分</span><b id="scoreVal">0</b></div>
+          <div class="score-item"><span>最佳</span><b id="bestVal">0</b></div>
+          <div class="score-item info"><span>状态</span><b id="infoVal">准备中</b></div>
+        </div>
+        <div class="game-mount" id="gameMount"></div>
       </div>
+    </section>
+  </main>
 
-      <!-- SECTION: heading -->
-      <h1 id="title">猜数字小游戏</h1>
-      <p class="subtitle" id="subtitle">我心里想好了一个 1 到 100 之间的整数，看看你需要几次才能猜中。</p>
-
-      <!-- SECTION: form -->
-      <form class="form" id="guessForm" novalidate>
-        <input
-          class="input"
-          id="guessInput"
-          type="number"
-          inputmode="numeric"
-          min="1"
-          max="100"
-          step="1"
-          autocomplete="off"
-          placeholder="输入 1-100 之间的数字"
-          aria-describedby="feedback">
-        <button class="btn" id="submitBtn" type="submit">提交</button>
-      </form>
-
-      <!-- SECTION: feedback -->
-      <p class="feedback" id="feedback" role="status" aria-live="polite">输入一个数字，开始你的第一次猜测。</p>
-
-      <!-- SECTION: stats -->
-      <div class="stats">
-        <p class="stat-text" id="attemptsText">已猜次数：<span class="stat-value" id="attemptsValue">0</span> 次</p>
-        <button class="restart" id="restartBtn" type="button" hidden>再玩一次</button>
-      </div>
-
-    </main>
-  </div>
+  <footer>
+    <span>NEO ARCADE · 八合一街机厅</span>
+    <span>键盘 / 鼠标 / 触屏 · 纯静态单文件</span>
+  </footer>
+</div>
 
 <script>
-  /* SECTION: i18n dictionary */
-  var I18N = {
-    zh: {
-      htmlLang: "zh-CN",
-      pageTitle: "猜数字小游戏",
-      langLabel: "语言",
-      title: "猜数字小游戏",
-      subtitle: "我心里想好了一个 1 到 100 之间的整数，看看你需要几次才能猜中。",
-      placeholder: "输入 1-100 之间的数字",
-      submit: "提交",
-      idle: "输入一个数字，开始你的第一次猜测。",
-      low: "数字小了，请重新输入",
-      high: "数字大了，请重新输入",
-      win: "恭喜你猜对了！",
-      invalid: "请输入 1-100 之间的整数",
-      attempts: "已猜次数：{n} 次",
-      restart: "再玩一次"
-    },
-    en: {
-      htmlLang: "en",
-      pageTitle: "Guess the Number",
-      langLabel: "Language",
-      title: "Guess the Number",
-      subtitle: "I've picked a whole number between 1 and 100. How many guesses will it take you?",
-      placeholder: "Enter a number from 1 to 100",
-      submit: "Submit",
-      idle: "Type a number to make your first guess.",
-      low: "Too small — try again",
-      high: "Too large — try again",
-      win: "Congratulations, you got it!",
-      invalid: "Please enter a whole number between 1 and 100",
-      attempts: "Guesses: {n}",
-      restart: "Play again"
-    },
-    ko: {
-      htmlLang: "ko",
-      pageTitle: "숫자 맞히기",
-      langLabel: "언어",
-      title: "숫자 맞히기",
-      subtitle: "1부터 100 사이의 숫자를 하나 정했어요. 몇 번 만에 맞힐 수 있을까요?",
-      placeholder: "1~100 사이의 숫자를 입력하세요",
-      submit: "제출",
-      idle: "숫자를 입력해서 첫 번째 추측을 시작해 보세요.",
-      low: "숫자가 작아요. 다시 입력해 주세요",
-      high: "숫자가 커요. 다시 입력해 주세요",
-      win: "축하합니다! 정답이에요!",
-      invalid: "1부터 100 사이의 정수를 입력해 주세요",
-      attempts: "시도 횟수: {n}회",
-      restart: "다시 하기"
+(function(){
+  "use strict";
+
+  /* =========================================================
+     通用工具
+     ========================================================= */
+  var PALETTE = ["var(--purple)","var(--mint)","var(--pink)","var(--cyan)","var(--orange)","var(--lime)"];
+
+  function el(tag, cls, html){
+    var n = document.createElement(tag);
+    if(cls) n.className = cls;
+    if(html != null) n.innerHTML = html;
+    return n;
+  }
+
+  function store(key, val){
+    try{
+      if(val === undefined) return window.localStorage.getItem(key);
+      window.localStorage.setItem(key, val);
+    }catch(e){ return null; }
+  }
+
+  function swipe(host, target, cb){
+    var sx = 0, sy = 0, on = false;
+    host.on(target, "touchstart", function(e){
+      var t = e.changedTouches[0];
+      sx = t.clientX; sy = t.clientY; on = true;
+    }, {passive:true});
+    host.on(target, "touchend", function(e){
+      if(!on) return;
+      on = false;
+      var t = e.changedTouches[0];
+      var dx = t.clientX - sx, dy = t.clientY - sy;
+      if(Math.abs(dx) < 26 && Math.abs(dy) < 26) return;
+      cb(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "R" : "L") : (dy > 0 ? "D" : "U"));
+    }, {passive:true});
+  }
+
+  /* =========================================================
+     游戏宿主：统一管理计时器、动画帧、监听器与分数
+     ========================================================= */
+  var scoreEl = document.getElementById("scoreVal");
+  var bestEl  = document.getElementById("bestVal");
+  var infoEl  = document.getElementById("infoVal");
+
+  function createHost(game){
+    var h = {
+      game: game,
+      alive: true,
+      rafId: 0,
+      timers: [],
+      keys: [],
+      removers: []
+    };
+
+    h.setScore = function(v){
+      scoreEl.textContent = String(v);
+      var b = parseInt(store("neo_best_" + game.id) || "0", 10);
+      if(v > b){
+        b = v;
+        try{ store("neo_best_" + game.id, String(v)); }catch(e){}
+      }
+      bestEl.textContent = String(b);
+    };
+
+    h.setInfo = function(txt){ infoEl.textContent = txt; };
+
+    h.loop = function(fn){
+      var last = 0;
+      function tick(t){
+        if(!h.alive) return;
+        if(!last) last = t;
+        var dt = t - last;
+        last = t;
+        if(dt > 60) dt = 60;
+        fn(dt);
+        h.rafId = requestAnimationFrame(tick);
+      }
+      h.rafId = requestAnimationFrame(tick);
+    };
+
+    h.interval = function(fn, ms){
+      var id = setInterval(function(){ if(h.alive) fn(); }, ms);
+      h.timers.push(id);
+      return id;
+    };
+
+    h.timeout = function(fn, ms){
+      var id = setTimeout(function(){ if(h.alive) fn(); }, ms);
+      h.timers.push(id);
+      return id;
+    };
+
+    h.onKey = function(fn){
+      window.addEventListener("keydown", fn);
+      h.keys.push(fn);
+    };
+
+    h.on = function(target, ev, fn, opts){
+      target.addEventListener(ev, fn, opts);
+      h.removers.push(function(){ target.removeEventListener(ev, fn, opts); });
+    };
+
+    h.destroy = function(){
+      h.alive = false;
+      cancelAnimationFrame(h.rafId);
+      h.timers.forEach(function(id){ clearInterval(id); clearTimeout(id); });
+      h.keys.forEach(function(fn){ window.removeEventListener("keydown", fn); });
+      h.removers.forEach(function(fn){ fn(); });
+      h.timers = []; h.keys = []; h.removers = [];
+    };
+
+    return h;
+  }
+
+  /* =========================================================
+     01 贪吃蛇
+     ========================================================= */
+  function startSnake(host){
+    var root = host.root;
+    root.innerHTML =
+      '<div class="board-wrap"><canvas class="cv" id="snakeCv" width="400" height="400"></canvas></div>' +
+      '<div class="dpad">' +
+        '<button class="dbtn up" data-d="U" type="button">▲</button>' +
+        '<button class="dbtn left" data-d="L" type="button">◀</button>' +
+        '<button class="dbtn down" data-d="D" type="button">▼</button>' +
+        '<button class="dbtn right" data-d="R" type="button">▶</button>' +
+      '</div>' +
+      '<p class="hint">方向键 / WASD 控制方向，手机可滑动屏幕或用上方方向键。</p>';
+
+    var cv = root.querySelector("#snakeCv");
+    var ctx = cv.getContext("2d");
+    var G = 20, CELL = 20;
+    var snake, dir, nextDir, food, score, over;
+
+    function placeFood(){
+      var p;
+      do{
+        p = {x: Math.floor(Math.random()*G), y: Math.floor(Math.random()*G)};
+      }while(snake.some(function(s){ return s.x===p.x && s.y===p.y; }));
+      food = p;
     }
-  };
 
-  /* SECTION: state */
-  var MIN = 1;
-  var MAX = 100;
-  var state = {
-    lang: "zh",
-    target: 0,
-    attempts: 0,
-    status: "idle"
-  };
+    function reset(){
+      snake = [{x:8,y:10},{x:7,y:10},{x:6,y:10}];
+      dir = {x:1,y:0};
+      nextDir = {x:1,y:0};
+      score = 0;
+      over = false;
+      placeFood();
+      host.setScore(0);
+      host.setInfo("吃方块得分");
+      draw();
+    }
 
-  /* SECTION: elements */
-  var elTitle = document.getElementById("title");
-  var elSubtitle = document.getElementById("subtitle");
-  var elLangLabel = document.getElementById("langLabel");
-  var elLangSelect = document.getElementById("langSelect");
-  var elInput = document.getElementById("guessInput");
-  var elSubmit = document.getElementById("submitBtn");
-  var elFeedback = document.getElementById("feedback");
-  var elAttemptsText = document.getElementById("attemptsText");
-  var elAttemptsValue = document.getElementById("attemptsValue");
-  var elRestart = document.getElementById("restartBtn");
-  var elForm = document.getElementById("guessForm");
+    function turn(d){
+      if(d==="L" && dir.x!==1) nextDir = {x:-1,y:0};
+      if(d==="R" && dir.x!==-1) nextDir = {x:1,y:0};
+      if(d==="U" && dir.y!==1) nextDir = {x:0,y:-1};
+      if(d==="D" && dir.y!==-1) nextDir = {x:0,y:1};
+    }
 
-  function t(key) {
-    var dict = I18N[state.lang] || I18N.zh;
-    return dict[key];
+    function step(){
+      if(over) return;
+      dir = nextDir;
+      var head = {x: snake[0].x + dir.x, y: snake[0].y + dir.y};
+
+      var hitWall = head.x<0 || head.y<0 || head.x>=G || head.y>=G;
+      var hitSelf = snake.some(function(s,i){
+        return i < snake.length-1 && s.x===head.x && s.y===head.y;
+      });
+
+      if(hitWall || hitSelf){
+        over = true;
+        host.setInfo("撞到了！点「重开」再来一局");
+        draw();
+        return;
+      }
+
+      snake.unshift(head);
+      if(head.x===food.x && head.y===food.y){
+        score += 10;
+        host.setScore(score);
+        placeFood();
+        host.setInfo("长度 " + snake.length + " 节");
+      }else{
+        snake.pop();
+      }
+      draw();
+    }
+
+    function draw(){
+      ctx.fillStyle = "#FFFDF5";
+      ctx.fillRect(0,0,G*CELL,G*CELL);
+
+      ctx.strokeStyle = "#EDE6D6";
+      ctx.lineWidth = 1;
+      for(var i=1;i<G;i++){
+        ctx.beginPath(); ctx.moveTo(i*CELL,0); ctx.lineTo(i*CELL,G*CELL); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0,i*CELL); ctx.lineTo(G*CELL,i*CELL); ctx.stroke();
+      }
+
+      /* 食物 */
+      ctx.fillStyle = "#FF3D7F";
+      ctx.fillRect(food.x*CELL+2, food.y*CELL+2, CELL-4, CELL-4);
+      ctx.strokeStyle = "#111";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(food.x*CELL+3, food.y*CELL+3, CELL-6, CELL-6);
+
+      /* 蛇身 */
+      for(var s=snake.length-1;s>=0;s--){
+        var seg = snake[s];
+        ctx.fillStyle = s===0 ? "#7B4DFF" : "#111";
+        ctx.fillRect(seg.x*CELL+2, seg.y*CELL+2, CELL-4, CELL-4);
+        if(s===0){
+          ctx.strokeStyle = "#111";
+          ctx.lineWidth = 3;
+          ctx.strokeRect(seg.x*CELL+3, seg.y*CELL+3, CELL-6, CELL-6);
+          ctx.fillStyle = "#FFD93D";
+          ctx.fillRect(seg.x*CELL+7, seg.y*CELL+7, 5, 5);
+        }
+      }
+
+      if(over){
+        ctx.fillStyle = "rgba(17,17,17,0.85)";
+        ctx.fillRect(0, G*CELL/2-38, G*CELL, 76);
+        ctx.fillStyle = "#FFD93D";
+        ctx.font = "900 26px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("GAME OVER", G*CELL/2, G*CELL/2+9);
+        ctx.textAlign = "start";
+      }
+    }
+
+    swipe(host, cv, turn);
+
+    Array.prototype.forEach.call(root.querySelectorAll(".dbtn"), function(b){
+      var d = b.getAttribute("data-d");
+      host.on(b, "click", function(e){ e.preventDefault(); turn(d); });
+    });
+
+    host.onKey(function(e){
+      var k = e.key;
+      if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].indexOf(k) > -1) e.preventDefault();
+      if(k==="ArrowUp" || k==="w" || k==="W") turn("U");
+      else if(k==="ArrowDown" || k==="s" || k==="S") turn("D");
+      else if(k==="ArrowLeft" || k==="a" || k==="A") turn("L");
+      else if(k==="ArrowRight" || k==="d" || k==="D") turn("R");
+    });
+
+    reset();
+    host.interval(step, 118);
   }
 
-  /* SECTION: render */
-  function render() {
-    var dict = I18N[state.lang] || I18N.zh;
+  /* =========================================================
+     02 2048
+     ========================================================= */
+  function start2048(host){
+    var root = host.root;
+    root.innerHTML =
+      '<div class="board2048" id="b2048"></div>' +
+      '<p class="hint">方向键 / WASD 移动方块，手机直接在棋盘上滑动。相同数字碰撞即合并，目标 2048。</p>';
 
-    document.documentElement.lang = dict.htmlLang;
-    document.title = dict.pageTitle;
+    var board = root.querySelector("#b2048");
+    var grid = new Array(16).fill(0);
+    var score = 0, dead = false, reached = false;
 
-    elLangLabel.textContent = dict.langLabel;
-    elTitle.textContent = dict.title;
-    elSubtitle.textContent = dict.subtitle;
-    elInput.placeholder = dict.placeholder;
-    elSubmit.textContent = dict.submit;
-    elRestart.textContent = dict.restart;
+    var COLORS = {
+      2:"#FFF8E7", 4:"#FFE9A8", 8:"#FFD93D", 16:"#FF9F1C", 32:"#FF7A00",
+      64:"#FF3D7F", 128:"#C44DFF", 256:"#7B4DFF", 512:"#3D6BFF",
+      1024:"#0FA3B1", 2048:"#2EE6A8"
+    };
 
-    elAttemptsValue.textContent = String(state.attempts);
-    var attemptsNode = document.getElementById("attemptsText");
-    var template = dict.attempts;
-    var parts = template.split("{n}");
-    attemptsNode.textContent = parts[0];
-    attemptsNode.appendChild(elAttemptsValue);
-    attemptsNode.appendChild(document.createTextNode(parts[1] || ""));
+    function render(){
+      var html = "";
+      for(var i=0;i<16;i++){
+        var v = grid[i];
+        if(!v){ html += '<div class="c2048 empty"></div>'; continue; }
+        var bg = COLORS[v] || "#111";
+        var color = v <= 4 ? "#111" : "#fff";
+        html += '<div class="c2048" style="background:' + bg + ';color:' + color + '">' + v + '</div>';
+      }
+      board.innerHTML = html;
+      host.setScore(score);
+    }
 
-    elFeedback.className = "feedback" + statusClass(state.status);
-    elFeedback.textContent = messageFor(state.status);
+    function addTile(){
+      var empty = [];
+      for(var i=0;i<16;i++){ if(!grid[i]) empty.push(i); }
+      if(!empty.length) return;
+      var idx = empty[Math.floor(Math.random()*empty.length)];
+      grid[idx] = Math.random() < 0.9 ? 2 : 4;
+    }
 
-    var finished = state.status === "win";
-    elInput.disabled = finished;
-    elSubmit.disabled = finished;
-    elRestart.hidden = !finished;
-  }
+    function slideLine(line){
+      var vals = line.filter(function(v){ return v; });
+      var out = [];
+      for(var i=0;i<vals.length;i++){
+        if(vals[i] === vals[i+1]){
+          var merged = vals[i]*2;
+          out.push(merged);
+          score += merged;
+          i++;
+        }else{
+          out.push(vals[i]);
+        }
+      }
+      while(out.length < 4) out.push(0);
+      return out;
+    }
 
-  function statusClass(status) {
-    if (status === "low") return " is-low";
-    if (status === "high") return " is-high";
-    if (status === "win") return " is-win";
-    if (status === "invalid") return " is-invalid";
-    return "";
-  }
+    function indices(dir, k){
+      var m = [];
+      for(var i=0;i<4;i++){
+        if(dir==="L") m.push(k*4 + i);
+        if(dir==="R") m.push(k*4 + (3-i));
+        if(dir==="U") m.push(i*4 + k);
+        if(dir==="D") m.push((3-i)*4 + k);
+      }
+      return m;
+    }
 
-  function messageFor(status) {
-    if (status === "low") return t("low");
-    if (status === "high") return t("high");
-    if (status === "win") return t("win") + " " + t("attempts").replace("{n}", String(state.attempts));
-    if (status === "invalid") return t("invalid");
-    return t("idle");
-  }
+    function canMove(){
+      for(var i=0;i<16;i++){ if(!grid[i]) return true; }
+      for(var r=0;r<4;r++){
+        for(var c=0;c<4;c++){
+          var v = grid[r*4+c];
+          if(c<3 && v === grid[r*4+c+1]) return true;
+          if(r<3 && v === grid[(r+1)*4+c]) return true;
+        }
+      }
+      return false;
+    }
 
-  /* SECTION: game logic */
-  function newRound() {
-    state.target = Math.floor(Math.random() * (MAX - MIN + 1)) + MIN;
-    state.attempts = 0;
-    state.status = "idle";
-    elInput.value = "";
-    elInput.disabled = false;
-    elSubmit.disabled = false;
-    elRestart.hidden = true;
-    elFeedback.classList.remove("pop");
-    render();
-  }
+    function move(dir){
+      if(dead) return;
+      var moved = false;
 
-  function playEffect(name) {
-    elFeedback.classList.remove("shake", "pop");
-    /* 强制重排，确保同一动画可重复触发 */
-    void elFeedback.offsetWidth;
-    elFeedback.classList.add(name);
-  }
+      for(var k=0;k<4;k++){
+        var idx = indices(dir, k);
+        var before = idx.map(function(i){ return grid[i]; });
+        var after = slideLine(before);
+        for(var j=0;j<4;j++){
+          if(grid[idx[j]] !== after[j]) moved = true;
+          grid[idx[j]] = after[j];
+        }
+      }
 
-  function submitGuess() {
-    if (state.status === "win") return;
+      if(!moved) return;
 
-    var raw = (elInput.value || "").trim();
-    var num = Number(raw);
-    var valid = raw !== "" && /^\d+$/.test(raw) && num >= MIN && num <= MAX;
-
-    if (!valid) {
-      state.status = "invalid";
+      addTile();
       render();
-      playEffect("shake");
-      elInput.focus();
-      elInput.select();
-      return;
+
+      if(!reached && grid.indexOf(2048) > -1){
+        reached = true;
+        host.setInfo("达成 2048！继续冲分");
+        return;
+      }
+      if(!canMove()){
+        dead = true;
+        host.setInfo("无处可动了，游戏结束");
+      }else{
+        host.setInfo(reached ? "继续挑战更高分" : "合并得分中");
+      }
     }
 
-    state.attempts += 1;
-
-    if (num < state.target) {
-      state.status = "low";
+    function init(){
+      grid = new Array(16).fill(0);
+      score = 0; dead = false; reached = false;
+      addTile(); addTile();
       render();
-      playEffect("shake");
-      elInput.focus();
-      elInput.select();
-      return;
+      host.setInfo("合并相同数字");
     }
 
-    if (num > state.target) {
-      state.status = "high";
-      render();
-      playEffect("shake");
-      elInput.focus();
-      elInput.select();
-      return;
-    }
+    host.onKey(function(e){
+      var k = e.key;
+      if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].indexOf(k) > -1) e.preventDefault();
+      if(k==="ArrowLeft" || k==="a" || k==="A") move("L");
+      else if(k==="ArrowRight" || k==="d" || k==="D") move("R");
+      else if(k==="ArrowUp" || k==="w" || k==="W") move("U");
+      else if(k==="ArrowDown" || k==="s" || k==="S") move("D");
+    });
 
-    state.status = "win";
-    render();
-    playEffect("pop");
-    elRestart.focus();
+    swipe(host, board, move);
+    init();
   }
 
-  /* SECTION: events */
-  elForm.addEventListener("submit", function (event) {
-    event.preventDefault();
-    submitGuess();
+  /* =========================================================
+     03 俄罗斯方块
+     ========================================================= */
+  function startTetris(host){
+    var root = host.root;
+    root.innerHTML =
+      '<div class="board-wrap"><canvas class="cv cv-narrow" id="tetCv" width="300" height="600"></canvas></div>' +
+      '<div class="tet-keys">' +
+        '<button class="btn btn-sm" data-k="L" type="button">◀ 左</button>' +
+        '<button class="btn btn-sm" data-k="R" type="button">右 ▶</button>' +
+        '<button class="btn btn-sm" data-k="ROT" type="button">↻ 旋转</button>' +
+        '<button class="btn btn-sm" data-k="D" type="button">▼ 下落</button>' +
+        '<button class="btn btn-sm btn-purple" data-k="DROP" type="button">落底</button>' +
+      '</div>' +
+      '<p class="hint">← → 移动，↑ / ↻ 旋转，↓ 加速下落，空格直接落底。消满一行得分。</p>';
+
+    var cv = root.querySelector("#tetCv");
+    var ctx = cv.getContext("2d");
+    var COLS = 10, ROWS = 20, CELL = 30;
+
+    var SHAPES = {
+      I: [[1,1,1,1]],
+      O: [[1,1],[1,1]],
+      T: [[0,1,0],[1,1,1]],
+      S: [[0,1,1],[1,1,0]],
+      Z: [[1,1,0],[0,1,1]],
+      J: [[1,0,0],[1,1,1]],
+      L: [[0,0,1],[1,1,1]]
+    };
+    var COLORS = {
+      I:"#4DD4FF", O:"#FFD93D", T:"#C44DFF",
+      S:"#2EE6A8", Z:"#FF5D8F", J:"#3D6BFF", L:"#FF8A3D"
+    };
+
+    var board, piece, px, py, score, over;
+
+    function newBoard(){
+      var b = [];
+      for(var r=0;r<ROWS;r++){
+        var row = [];
+        for(var c=0;c<COLS;c++) row.push(null);
+        b.push(row);
+      }
+      return b;
+    }
+
+    function collide(m, ox, oy){
+      for(var r=0;r<m.length;r++){
+        for(var c=0;c<m[r].length;c++){
+          if(!m[r][c]) continue;
+          var x = ox + c, y = oy + r;
+          if(x < 0 || x >= COLS || y >= ROWS) return true;
+          if(y >= 0 && board[y][x]) return true;
+        }
+      }
+      return false;
+    }
+
+    function spawn(){
+      var keys = Object.keys(SHAPES);
+      var k = keys[Math.floor(Math.random()*keys.length)];
+      piece = {k: k, m: SHAPES[k].map(function(r){ return r.slice(); })};
+      px = Math.floor((COLS - piece.m[0].length) / 2);
+      py = 0;
+      if(collide(piece.m, px, py)){
+        over = true;
+        host.setInfo("堆到顶了，游戏结束");
+      }
+    }
+
+    function rotate(m){
+      var R = m.length, C = m[0].length;
+      var out = [];
+      for(var c=0;c<C;c++){
+        var row = [];
+        for(var r=0;r<R;r++) row.push(0);
+        out.push(row);
+      }
+      for(var r2=0;r2<R;r2++){
+        for(var c2=0;c2<C;c2++) out[c2][R-1-r2] = m[r2][c2];
+      }
+      return out;
+    }
+
+    function merge(){
+      piece.m.forEach(function(row, r){
+        row.forEach(function(v, c){
+          if(v && py + r >= 0) board[py + r][px + c] = piece.k;
+        });
+      });
+    }
+
+    function clearLines(){
+      var cleared = 0;
+      for(var r=ROWS-1;r>=0;r--){
+        if(board[r].every(function(v){ return v; })){
+          board.splice(r,1);
+          var empty = [];
+          for(var c=0;c<COLS;c++) empty.push(null);
+          board.unshift(empty);
+          cleared++;
+          r++;
+        }
+      }
+      if(cleared){
+        var pts = [0,100,300,600,1000][cleared] || 1000;
+        score += pts;
+        host.setScore(score);
+        host.setInfo(cleared === 4 ? "四行全消 +" + pts + "！" : "消除 " + cleared + " 行 +" + pts);
+      }
+    }
+
+    function draw(){
+      ctx.fillStyle = "#FFFDF5";
+      ctx.fillRect(0,0,COLS*CELL,ROWS*CELL);
+
+      ctx.strokeStyle = "#EDE6D6";
+      ctx.lineWidth = 1;
+      for(var i=1;i<COLS;i++){
+        ctx.beginPath(); ctx.moveTo(i*CELL,0); ctx.lineTo(i*CELL,ROWS*CELL); ctx.stroke();
+      }
+      for(var j=1;j<ROWS;j++){
+        ctx.beginPath(); ctx.moveTo(0,j*CELL); ctx.lineTo(COLS*CELL,j*CELL); ctx.stroke();
+      }
+
+      for(var r=0;r<ROWS;r++){
+        for(var c=0;c<COLS;c++){
+          if(board[r][c]) block(c, r, board[r][c]);
+        }
+      }
+
+      if(piece && !over){
+        piece.m.forEach(function(row, r){
+          row.forEach(function(v, c){
+            if(v && py + r >= 0) block(px + c, py + r, piece.k);
+          });
+        });
+      }
+
+      if(over){
+        ctx.fillStyle = "rgba(17,17,17,0.86)";
+        ctx.fillRect(0, ROWS*CELL/2 - 42, COLS*CELL, 84);
+        ctx.fillStyle = "#FFD93D";
+        ctx.font = "900 24px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("GAME OVER", COLS*CELL/2, ROWS*CELL/2 + 8);
+        ctx.textAlign = "start";
+      }
+    }
+
+    function block(x, y, key){
+      ctx.fillStyle = COLORS[key] || "#111";
+      ctx.fillRect(x*CELL+1, y*CELL+1, CELL-2, CELL-2);
+      ctx.strokeStyle = "#111";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(x*CELL+2, y*CELL+2, CELL-4, CELL-4);
+    }
+
+    function tickDown(){
+      if(over) return;
+      if(!collide(piece.m, px, py+1)){
+        py++;
+      }else{
+        merge();
+        clearLines();
+        spawn();
+      }
+      draw();
+    }
+
+    function hardDrop(){
+      if(over) return;
+      while(!collide(piece.m, px, py+1)) py++;
+      merge();
+      clearLines();
+      spawn();
+      draw();
+    }
+
+    function moveX(d){
+      if(over) return;
+      if(!collide(piece.m, px+d, py)) px += d;
+      draw();
+    }
+
+    function doRotate(){
+      if(over) return;
+      var nm = rotate(piece.m);
+      var kicks = [0,-1,1,-2,2];
+      for(var i=0;i<kicks.length;i++){
+        if(!collide(nm, px + kicks[i], py)){
+          piece.m = nm;
+          px += kicks[i];
+          draw();
+          return;
+        }
+      }
+    }
+
+    function act(k){
+      if(k==="L") moveX(-1);
+      else if(k==="R") moveX(1);
+      else if(k==="ROT") doRotate();
+      else if(k==="D"){ if(!over){ if(!collide(piece.m, px, py+1)) py++; draw(); } }
+      else if(k==="DROP") hardDrop();
+    }
+
+    Array.prototype.forEach.call(root.querySelectorAll("[data-k]"), function(b){
+      var k = b.getAttribute("data-k");
+      host.on(b, "click", function(e){ e.preventDefault(); act(k); });
+    });
+
+    host.onKey(function(e){
+      var k = e.key;
+      if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].indexOf(k) > -1) e.preventDefault();
+      if(k==="ArrowLeft") act("L");
+      else if(k==="ArrowRight") act("R");
+      else if(k==="ArrowUp") act("ROT");
+      else if(k==="ArrowDown") act("D");
+      else if(k===" ") act("DROP");
+    });
+
+    swipe(host, cv, function(d){
+      if(d==="L") act("L");
+      else if(d==="R") act("R");
+      else if(d==="U") act("ROT");
+      else if(d==="D") act("D");
+    });
+
+    board = newBoard();
+    score = 0;
+    over = false;
+    host.setScore(0);
+    host.setInfo("开局，注意别堆到顶");
+    spawn();
+    draw();
+    host.interval(tickDown, 520);
+  }
+
+  /* =========================================================
+     04 扫雷
+     ========================================================= */
+  function startMines(host){
+    var root = host.root;
+    root.innerHTML =
+      '<div class="ms-grid" id="msGrid"></div>' +
+      '<p class="hint">左键翻开格子，右键或长按插旗。数字代表周围 8 格里的地雷数量，翻开全部安全格即通关。</p>';
+
+    var SIZE = 9, MINES = 10;
+    var gridEl = root.querySelector("#msGrid");
+    var cells = [], els = [], planted = false, dead = false, flags = 0, opened = 0;
+
+    function build(){
+      gridEl.innerHTML = "";
+      cells = []; els = [];
+      for(var i=0;i<SIZE*SIZE;i++){
+        cells.push({mine:false, open:false, flag:false, n:0});
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "mcell";
+        b.setAttribute("aria-label", "格子 " + (i+1));
+        gridEl.appendChild(b);
+        els.push(b);
+        bind(b, i);
+      }
+    }
+
+    function bind(b, i){
+      host.on(b, "click", function(e){
+        e.preventDefault();
+        if(dead) return;
+        if(cells[i].flag) return;
+        if(!planted) plant(i);
+        reveal(i);
+      });
+
+      host.on(b, "contextmenu", function(e){
+        e.preventDefault();
+        if(dead) return;
+        toggleFlag(i);
+      });
+
+      var pressTimer = null, longPressed = false;
+
+      host.on(b, "touchstart", function(){
+        longPressed = false;
+        pressTimer = setTimeout(function(){
+          longPressed = true;
+          if(!dead) toggleFlag(i);
+        }, 420);
+      }, {passive:true});
+
+      host.on(b, "touchend", function(){
+        if(pressTimer){ clearTimeout(pressTimer); pressTimer = null; }
+        if(longPressed){
+          /* 阻止随后的 click 再次翻开 */
+          b.setAttribute("data-skip", "1");
+          setTimeout(function(){ b.removeAttribute("data-skip"); }, 60);
+        }
+      });
+
+      host.on(b, "click", function(e){
+        if(b.getAttribute("data-skip") === "1"){
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, true);
+    }
+
+    function plant(safeIndex){
+      planted = true;
+      var safe = {};
+      safe[safeIndex] = true;
+      var r0 = Math.floor(safeIndex / SIZE), c0 = safeIndex % SIZE;
+      for(var dr=-1;dr<=1;dr++){
+        for(var dc=-1;dc<=1;dc++){
+          var r = r0 + dr, c = c0 + dc;
+          if(r>=0 && r<SIZE && c>=0 && c<SIZE) safe[r*SIZE + c] = true;
+        }
+      }
+      var placed = 0;
+      while(placed < MINES){
+        var idx = Math.floor(Math.random() * SIZE * SIZE);
+        if(cells[idx].mine || safe[idx]) continue;
+        cells[idx].mine = true;
+        placed++;
+      }
+      for(var i=0;i<SIZE*SIZE;i++){
+        if(cells[i].mine) continue;
+        var r2 = Math.floor(i / SIZE), c2 = i % SIZE, cnt = 0;
+        for(var dr2=-1;dr2<=1;dr2++){
+          for(var dc2=-1;dc2<=1;dc2++){
+            if(!dr2 && !dc2) continue;
+            var rr = r2 + dr2, cc = c2 + dc2;
+            if(rr<0 || rr>=SIZE || cc<0 || cc>=SIZE) continue;
+            if(cells[rr*SIZE + cc].mine) cnt++;
+          }
+        }
+        cells[i].n = cnt;
+      }
+    }
+
+    function paint(i){
+      var c = cells[i], b = els[i];
+      var cls = "mcell";
+      if(c.open) cls += " open";
+      if(c.flag) cls += " flag";
+      if(c.open && c.mine) cls += " boom";
+      b.className = cls;
+      if(c.open){
+        b.textContent = c.mine ? "✸" : (c.n ? String(c.n) : "");
+        if(c.n) b.setAttribute("data-n", String(c.n));
+        else b.removeAttribute("data-n");
+      }else{
+        b.textContent = c.flag ? "⚑" : "";
+        b.removeAttribute("data-n");
+      }
+    }
+
+    function toggleFlag(i){
+      var c = cells[i];
+      if(c.open) return;
+      c.flag = !c.flag;
+      flags += c.flag ? 1 : -1;
+      paint(i);
+      host.setInfo("已插旗 " + flags + " / " + MINES);
+    }
+
+    function reveal(i){
+      var c = cells[i];
+      if(c.open || c.flag) return;
+
+      if(c.mine){
+        dead = true;
+        for(var k=0;k<SIZE*SIZE;k++){
+          if(cells[k].mine){ cells[k].open = true; paint(k); }
+        }
+        host.setInfo("踩雷了！点「重开」再来");
+        return;
+      }
+
+      /* 洪水填充 */
+      var stack = [i];
+      while(stack.length){
+        var cur = stack.pop();
+        var cc = cells[cur];
+        if(cc.open || cc.flag) continue;
+        cc.open = true;
+        opened++;
+        paint(cur);
+        if(cc.n === 0){
+          var r = Math.floor(cur / SIZE), c2 = cur % SIZE;
+          for(var dr=-1;dr<=1;dr++){
+            for(var dc=-1;dc<=1;dc++){
+              if(!dr && !dc) continue;
+              var rr = r + dr, c3 = c2 + dc;
+              if(rr<0 || rr>=SIZE || c3<0 || c3>=SIZE) continue;
+              var ni = rr*SIZE + c3;
+              if(!cells[ni].open && !cells[ni].flag && !cells[ni].mine) stack.push(ni);
+            }
+          }
+        }
+      }
+
+      host.setScore(opened * 10);
+
+      if(opened === SIZE*SIZE - MINES){
+        dead = true;
+        for(var m=0;m<SIZE*SIZE;m++){
+          if(cells[m].mine && !cells[m].flag){ cells[m].flag = true; paint(m); }
+        }
+        host.setInfo("全清！扫雷成功");
+      }else{
+        host.setInfo("已翻开 " + opened + " / " + (SIZE*SIZE - MINES));
+      }
+    }
+
+    build();
+    host.setScore(0);
+    host.setInfo("第一次点击必定安全");
+  }
+
+  /* =========================================================
+     05 打砖块
+     ========================================================= */
+  function startBreakout(host){
+    var root = host.root;
+    root.innerHTML =
+      '<div class="board-wrap"><canvas class="cv" id="brCv" width="400" height="480"></canvas></div>' +
+      '<p class="hint">移动鼠标 / 手指拖动或按 ← → 控制挡板，接住小球打光所有砖块。有 3 条命。</p>';
+
+    var cv = root.querySelector("#brCv");
+    var ctx = cv.getContext("2d");
+    var W = 400, H = 480;
+
+    var COLS = 6, ROWS = 4, GAP = 4, TOP = 44, LEFT = 4;
+    var BW = (W - GAP * (COLS + 1)) / COLS;
+    var BH = 20;
+
+    var paddle, ball, bricks, lives, score, running, cleared;
+
+    var ROW_COLORS = ["#FF3D7F", "#FF8A3D", "#FFD93D", "#2EE6A8"];
+
+    function buildBricks(){
+      bricks = [];
+      for(var r=0;r<ROWS;r++){
+        for(var c=0;c<COLS;c++){
+          bricks.push({
+            x: GAP + c * (BW + GAP),
+            y: TOP + r * (BH + GAP),
+            w: BW,
+            h: BH,
+            alive: true,
+            color: ROW_COLORS[r % ROW_COLORS.length]
+          });
+        }
+      }
+      cleared = 0;
+    }
+
+    function resetBall(){
+      ball = {
+        x: paddle.x + paddle.w/2,
+        y: paddle.y - 12,
+        vx: 3.4 * (Math.random() > 0.5 ? 1 : -1),
+        vy: -4.2,
+        r: 7
+      };
+    }
+
+    function init(){
+      paddle = {x: (W - 84)/2, y: H - 32, w: 84, h: 14, speed: 8};
+      lives = 3;
+      score = 0;
+      running = true;
+      buildBricks();
+      resetBall();
+      host.setScore(0);
+      host.setInfo("生命 3 · 开始");
+    }
+
+    function draw(){
+      ctx.fillStyle = "#FFFDF5";
+      ctx.fillRect(0,0,W,H);
+
+      /* 顶部硬边条 */
+      ctx.fillStyle = "#111";
+      ctx.fillRect(0,0,W,4);
+
+      /* 砖块 */
+      bricks.forEach(function(b){
+        if(!b.alive) return;
+        ctx.fillStyle = b.color;
+        ctx.fillRect(b.x, b.y, b.w, b.h);
+        ctx.strokeStyle = "#111";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(b.x + 1.5, b.y + 1.5, b.w - 3, b.h - 3);
+      });
+
+      /* 挡板 */
+      ctx.fillStyle = "#7B4DFF";
+      ctx.fillRect(paddle.x, paddle.y, paddle.w, paddle.h);
+      ctx.strokeStyle = "#111";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(paddle.x + 1.5, paddle.y + 1.5, paddle.w - 3, paddle.h - 3);
+
+      /* 球 */
+      ctx.beginPath();
+      ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI*2);
+      ctx.fillStyle = "#111";
+      ctx.fill();
+
+      /* 命数 */
+      ctx.fillStyle = "#111";
+      ctx.font = "900 14px system-ui, sans-serif";
+      ctx.fillText("LIVES " + lives, 8, H - 6);
+
+      if(!running){
+        ctx.fillStyle = "rgba(17,17,17,0.86)";
+        ctx.fillRect(0, H/2 - 46, W, 92);
+        ctx.fillStyle = "#FFD93D";
+        ctx.font = "900 24px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(cleared >= COLS*ROWS ? "YOU WIN!" : "GAME OVER", W/2, H/2 + 9);
+        ctx.textAlign = "start";
+      }
+    }
+
+    function update(){
+      if(!running) return;
+
+      ball.x += ball.vx;
+      ball.y += ball.vy;
+
+      /* 墙壁 */
+      if(ball.x - ball.r < 0){ ball.x = ball.r; ball.vx = Math.abs(ball.vx); }
+      if(ball.x + ball.r > W){ ball.x = W - ball.r; ball.vx = -Math.abs(ball.vx); }
+      if(ball.y - ball.r < 0){ ball.y = ball.r; ball.vy = Math.abs(ball.vy); }
+
+      /* 挡板碰撞 */
+      if(ball.vy > 0 &&
+         ball.y + ball.r >= paddle.y &&
+         ball.y - ball.r <= paddle.y + paddle.h &&
+         ball.x >= paddle.x - 4 &&
+         ball.x <= paddle.x + paddle.w + 4){
+        ball.y = paddle.y - ball.r;
+        var hit = (ball.x - (paddle.x + paddle.w/2)) / (paddle.w/2);
+        var angle = hit * 1.0;
+        var speed = Math.sqrt(ball.vx*ball.vx + ball.vy*ball.vy);
+        speed = Math.min(speed + 0.06, 7.6);
+        ball.vx = Math.sin(angle) * speed;
+        ball.vy = -Math.abs(Math.cos(angle) * speed);
+        if(Math.abs(ball.vy) < 2.6) ball.vy = -2.6;
+      }
+
+      /* 砖块碰撞 */
+      for(var i=0;i<bricks.length;i++){
+        var b = bricks[i];
+        if(!b.alive) continue;
+        if(ball.x + ball.r > b.x && ball.x - ball.r < b.x + b.w &&
+           ball.y + ball.r > b.y && ball.y - ball.r < b.y + b.h){
+          b.alive = false;
+          cleared++;
+          score += 10;
+          host.setScore(score);
+          host.setInfo("已拆 " + cleared + " / " + (COLS*ROWS));
+
+          var overlapX = Math.min(ball.x + ball.r - b.x, b.x + b.w - (ball.x - ball.r));
+          var overlapY = Math.min(ball.y + ball.r - b.y, b.y + b.h - (ball.y - ball.r));
+          if(overlapX < overlapY) ball.vx = -ball.vx;
+          else ball.vy = -ball.vy;
+          break;
+        }
+      }
+
+      /* 掉球 */
+      if(ball.y - ball.r > H){
+        lives--;
+        if(lives <= 0){
+          running = false;
+          host.setInfo("球掉了，游戏结束");
+        }else{
+          host.setInfo("还剩 " + lives + " 条命");
+          resetBall();
+        }
+      }
+
+      /* 通关 */
+      if(cleared >= COLS*ROWS && running){
+        running = false;
+        host.setInfo("全部砖块拆完，通关！");
+      }
+    }
+
+    function toLocal(clientX){
+      var rect = cv.getBoundingClientRect();
+      return (clientX - rect.left) * (W / rect.width);
+    }
+
+    host.on(cv, "pointermove", function(e){
+      if(document.activeElement === cv) return;
+      var x = toLocal(e.clientX);
+      paddle.x = Math.max(0, Math.min(W - paddle.w, x - paddle.w/2));
+    });
+
+    host.on(cv, "touchmove", function(e){
+      if(!e.touches.length) return;
+      e.preventDefault();
+      var x = toLocal(e.touches[0].clientX);
+      paddle.x = Math.max(0, Math.min(W - paddle.w, x - paddle.w/2));
+    }, {passive:false});
+
+    host.onKey(function(e){
+      if(e.key === "ArrowLeft"){ e.preventDefault(); paddle.x = Math.max(0, paddle.x - paddle.speed); }
+      if(e.key === "ArrowRight"){ e.preventDefault(); paddle.x = Math.min(W - paddle.w, paddle.x + paddle.speed); }
+    });
+
+    init();
+    host.loop(function(dt){
+      var steps = Math.max(1, Math.min(3, Math.round(dt / 16.67)));
+      for(var i=0;i<steps;i++) update();
+      draw();
+    });
+  }
+
+  /* =========================================================
+     06 记忆翻牌
+     ========================================================= */
+  function startMemory(host){
+    var root = host.root;
+    root.innerHTML =
+      '<div class="mem-grid" id="memGrid"></div>' +
+      '<p class="hint">每次翻两张牌，图案相同即配对成功。用最少步数配完 8 对。</p>';
+
+    var gridEl = root.querySelector("#memGrid");
+    var SYMBOLS = ["◆","●","■","▲","★","✚","☾","✿"];
+    var cards = [], open = [], lock = false, matched = 0, moves = 0, els = [];
+
+    function shuffle(arr){
+      for(var i=arr.length-1;i>0;i--){
+        var j = Math.floor(Math.random()*(i+1));
+        var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+      }
+      return arr;
+    }
+
+    function build(){
+      var deck = [];
+      SYMBOLS.forEach(function(s, i){
+        deck.push({sym: s, key: i});
+        deck.push({sym: s, key: i});
+      });
+      shuffle(deck);
+
+      gridEl.innerHTML = "";
+      cards = deck; els = []; open = []; lock = false;
+      matched = 0; moves = 0;
+
+      deck.forEach(function(card, i){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "mcard";
+        b.textContent = card.sym;
+        b.setAttribute("aria-label", "卡片 " + (i+1));
+        gridEl.appendChild(b);
+        els.push(b);
+        host.on(b, "click", function(){ flip(i); });
+      });
+
+      host.setScore(0);
+      host.setInfo("配对 0 / 8");
+    }
+
+    function flip(i){
+      if(lock) return;
+      if(cards[i].done) return;
+      if(open.indexOf(i) > -1) return;
+
+      els[i].classList.add("flipped");
+      open.push(i);
+
+      if(open.length < 2) return;
+
+      moves++;
+
+      var a = open[0], b = open[1];
+      if(cards[a].key === cards[b].key){
+        cards[a].done = true;
+        cards[b].done = true;
+        matched++;
+        els[a].classList.add("matched");
+        els[b].classList.add("matched");
+        open = [];
+        host.setScore(matched * 100);
+        host.setInfo("配对 " + matched + " / 8 · 步数 " + moves);
+
+        if(matched === 8){
+          host.setInfo("全部配对完成！共 " + moves + " 步");
+        }
+      }else{
+        lock = true;
+        host.setInfo("不匹配，再试试 · 步数 " + moves);
+        host.timeout(function(){
+          els[a].classList.remove("flipped");
+          els[b].classList.remove("flipped");
+          open = [];
+          lock = false;
+        }, 620);
+      }
+    }
+
+    build();
+  }
+
+  /* =========================================================
+     07 数字华容道（15 拼图）
+     ========================================================= */
+  function startPuzzle(host){
+    var root = host.root;
+    root.innerHTML =
+      '<div class="puz-grid" id="puzGrid"></div>' +
+      '<p class="hint">点击空格旁边的数字，让它滑进空格。把 1–15 按顺序排好即通关。</p>';
+
+    var gridEl = root.querySelector("#puzGrid");
+    var tiles = [], els = [], moves = 0, done = false;
+
+    function solved(){
+      for(var i=0;i<15;i++){ if(tiles[i] !== i+1) return false; }
+      return tiles[15] === 0;
+    }
+
+    function neighbors(idx){
+      var r = Math.floor(idx/4), c = idx%4, out = [];
+      if(r > 0) out.push(idx - 4);
+      if(r < 3) out.push(idx + 4);
+      if(c > 0) out.push(idx - 1);
+      if(c < 3) out.push(idx + 1);
+      return out;
+    }
+
+    function blankIndex(){ return tiles.indexOf(0); }
+
+    function shuffle(){
+      tiles = [];
+      for(var i=1;i<=15;i++) tiles.push(i);
+      tiles.push(0);
+      var last = -1;
+      for(var s=0;s<400;s++){
+        var bi = blankIndex();
+        var nb = neighbors(bi).filter(function(n){ return n !== last; });
+        var pick = nb[Math.floor(Math.random()*nb.length)];
+        tiles[bi] = tiles[pick];
+        tiles[pick] = 0;
+        last = bi;
+      }
+      if(solved()) shuffle();
+    }
+
+    function paint(){
+      gridEl.innerHTML = "";
+      els = [];
+      tiles.forEach(function(v, i){
+        var b = document.createElement("button");
+        b.type = "button";
+        if(v === 0){
+          b.className = "ptile blank";
+          b.setAttribute("aria-hidden", "true");
+        }else{
+          b.className = "ptile" + (v === i+1 ? " ok" : "");
+          b.textContent = String(v);
+          b.setAttribute("aria-label", "数字 " + v);
+        }
+        gridEl.appendChild(b);
+        els.push(b);
+        host.on(b, "click", function(){ tap(i); });
+      });
+    }
+
+    function tap(i){
+      if(done) return;
+      var bi = blankIndex();
+      if(neighbors(bi).indexOf(i) === -1) return;
+      tiles[bi] = tiles[i];
+      tiles[i] = 0;
+      moves++;
+      paint();
+      host.setInfo("步数 " + moves);
+
+      if(solved()){
+        done = true;
+        var pts = Math.max(0, 800 - moves * 12);
+        host.setScore(pts);
+        host.setInfo("拼好了！用了 " + moves + " 步");
+      }
+    }
+
+    shuffle();
+    paint();
+    host.setScore(0);
+    host.setInfo("点击空格旁的数字开始");
+  }
+
+  /* =========================================================
+     08 太空保卫战
+     ========================================================= */
+  function startShooter(host){
+    var root = host.root;
+    root.innerHTML =
+      '<div class="board-wrap"><canvas class="cv" id="shCv" width="400" height="520"></canvas></div>' +
+      '<p class="hint">拖动屏幕或按 ← → 移动飞船，自动开火。被敌机撞到会掉一条命，共 3 条。</p>';
+
+    var cv = root.querySelector("#shCv");
+    var ctx = cv.getContext("2d");
+    var W = 400, H = 520;
+
+    var ship, bullets, enemies, particles, lives, score, over, spawnTimer, fireTimer;
+
+    function init(){
+      ship = {x: W/2, y: H - 46, w: 36, h: 26, speed: 6};
+      bullets = [];
+      enemies = [];
+      particles = [];
+      lives = 3;
+      score = 0;
+      over = false;
+      spawnTimer = 0;
+      fireTimer = 0;
+      host.setScore(0);
+      host.setInfo("生命 3 · 自动开火");
+    }
+
+    function spawnEnemy(){
+      var size = 26 + Math.random() * 10;
+      enemies.push({
+        x: 20 + Math.random() * (W - 40 - size),
+        y: -size,
+        w: size,
+        h: size,
+        vy: 1.6 + Math.random() * 1.3 + score * 0.0015,
+        hp: 1
+      });
+    }
+
+    function boom(x, y, color){
+      for(var i=0;i<10;i++){
+        particles.push({
+          x: x, y: y,
+          vx: (Math.random()-0.5)*5,
+          vy: (Math.random()-0.5)*5,
+          life: 22,
+          color: color
+        });
+      }
+    }
+
+    function drawShip(){
+      ctx.save();
+      ctx.translate(ship.x, ship.y);
+      ctx.beginPath();
+      ctx.moveTo(0, -ship.h/2);
+      ctx.lineTo(ship.w/2, ship.h/2);
+      ctx.lineTo(0, ship.h/4);
+      ctx.lineTo(-ship.w/2, ship.h/2);
+      ctx.closePath();
+      ctx.fillStyle = "#7B4DFF";
+      ctx.fill();
+      ctx.strokeStyle = "#111";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function draw(){
+      ctx.fillStyle = "#FFFDF5";
+      ctx.fillRect(0, 0, W, H);
+
+      /* 星点 */
+      ctx.fillStyle = "#111";
+      for(var i=0;i<26;i++){
+        var sx = (i * 97) % W;
+        var sy = (i * 61 + (performance.now()*0.02 % H)) % H;
+        ctx.fillRect(sx, sy, 2, 2);
+      }
+
+      drawShip();
+
+      /* 子弹 */
+      bullets.forEach(function(b){
+        ctx.fillStyle = "#FF3D7F";
+        ctx.fillRect(b.x - 2, b.y, 4, 12);
+      });
+
+      /* 敌机 */
+      enemies.forEach(function(e){
+        ctx.fillStyle = "#FFD93D";
+        ctx.fillRect(e.x, e.y, e.w, e.h);
+        ctx.strokeStyle = "#111";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(e.x + 1.5, e.y + 1.5, e.w - 3, e.h - 3);
+        ctx.beginPath();
+        ctx.moveTo(e.x + 4, e.y + 4);
+        ctx.lineTo(e.x + e.w - 4, e.y + e.h - 4);
+        ctx.moveTo(e.x + e.w - 4, e.y + 4);
+        ctx.lineTo(e.x + 4, e.y + e.h - 4);
+        ctx.strokeStyle = "#111";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      });
+
+      /* 粒子 */
+      particles.forEach(function(p){
+        ctx.globalAlpha = Math.max(0, p.life / 22);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, 3, 3);
+      });
+      ctx.globalAlpha = 1;
+
+      /* 命数 */
+      ctx.fillStyle = "#111";
+      ctx.font = "900 13px system-ui, sans-serif";
+      ctx.fillText("LIVES " + lives, 10, H - 10);
+
+      if(over){
+        ctx.fillStyle = "rgba(17,17,17,0.86)";
+        ctx.fillRect(0, H/2 - 46, W, 92);
+        ctx.fillStyle = "#FFD93D";
+        ctx.font = "900 24px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("GAME OVER", W/2, H/2 + 9);
+        ctx.textAlign = "start";
+      }
+    }
+
+    function update(dt){
+      if(over) return;
+
+      /* 自动开火 */
+      fireTimer += dt;
+      if(fireTimer >= 260){
+        fireTimer = 0;
+        bullets.push({x: ship.x, y: ship.y - ship.h/2});
+      }
+
+      bullets.forEach(function(b){ b.y -= 9; });
+      bullets = bullets.filter(function(b){ return b.y > -14; });
+
+      spawnTimer += dt;
+      var gap = Math.max(320, 900 - score * 1.2);
+      if(spawnTimer >= gap){
+        spawnTimer = 0;
+        spawnEnemy();
+      }
+
+      enemies.forEach(function(e){ e.y += e.vy; });
+
+      /* 子弹命中 */
+      enemies.forEach(function(e){
+        e.dead = false;
+        for(var i=0;i<bullets.length;i++){
+          var b = bullets[i];
+          if(b.x > e.x && b.x < e.x + e.w && b.y < e.y + e.h && b.y + 12 > e.y){
+            e.dead = true;
+            bullets.splice(i,1);
+            break;
+          }
+        }
+      });
+
+      enemies = enemies.filter(function(e){
+        if(e.dead){
+          score += 10;
+          host.setScore(score);
+          boom(e.x + e.w/2, e.y + e.h/2, "#FF8A3D");
+          return false;
+        }
+        return true;
+      });
+
+      /* 撞机 */
+      for(var j=0;j<enemies.length;j++){
+        var en = enemies[j];
+        var hitX = Math.abs((en.x + en.w/2) - ship.x) < (en.w/2 + ship.w/2 - 6);
+        var hitY = Math.abs((en.y + en.h/2) - (ship.y - 4)) < (en.h/2 + ship.h/2 - 6);
+        if(hitX && hitY){
+          boom(en.x + en.w/2, en.y + en.h/2, "#FF3D7F");
+          enemies.splice(j,1);
+          lives--;
+          host.setInfo("被撞了！生命 " + Math.max(0, lives));
+          if(lives <= 0){
+            over = true;
+            host.setInfo("飞船坠毁，游戏结束");
+          }
+          break;
+        }
+      }
+
+      /* 漏网 */
+      enemies = enemies.filter(function(e){ return e.y < H + 40; });
+
+      particles.forEach(function(p){
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life--;
+      });
+      particles = particles.filter(function(p){ return p.life > 0; });
+    }
+
+    function moveTo(clientX){
+      var rect = cv.getBoundingClientRect();
+      var x = (clientX - rect.left) * (W / rect.width);
+      ship.x = Math.max(ship.w/2, Math.min(W - ship.w/2, x));
+    }
+
+    host.on(cv, "pointermove", function(e){ moveTo(e.clientX); });
+    host.on(cv, "touchmove", function(e){
+      if(!e.touches.length) return;
+      e.preventDefault();
+      moveTo(e.touches[0].clientX);
+    }, {passive:false});
+
+    host.onKey(function(e){
+      if(e.key === "ArrowLeft"){ e.preventDefault(); ship.x = Math.max(ship.w/2, ship.x - ship.speed); }
+      if(e.key === "ArrowRight"){ e.preventDefault(); ship.x = Math.min(W - ship.w/2, ship.x + ship.speed); }
+      if(e.key === " "){ e.preventDefault(); }
+    });
+
+    init();
+    host.loop(function(dt){
+      update(dt);
+      draw();
+    });
+  }
+
+  /* =========================================================
+     游戏清单
+     ========================================================= */
+  var GAMES = [
+    {id:"snake",   no:"01", name:"贪吃蛇",     badge:"CLASSIC", desc:"吃掉粉色方块不断变长，撞墙或咬到自己就结束。", start:startSnake},
+    {id:"g2048",   no:"02", name:"2048",       badge:"PUZZLE",  desc:"滑动合并相同数字，一路叠到 2048 方块。",       start:start2048},
+    {id:"tetris",  no:"03", name:"俄罗斯方块", badge:"ARCADE",  desc:"旋转下落的方块，消满整行得分，别堆到顶。",     start:startTetris},
+    {id:"mines",   no:"04", name:"扫雷",       badge:"LOGIC",   desc:"根据数字推理地雷位置，翻开全部安全格。",       start:startMines},
+    {id:"breakout",no:"05", name:"打砖块",     badge:"ARCADE",  desc:"控制挡板反弹小球，把满屏砖块一块块拆掉。",     start:startBreakout},
+    {id:"memory",  no:"06", name:"记忆翻牌",   badge:"MEMORY",  desc:"每次翻两张牌，找出图案相同的八对卡片。",       start:startMemory},
+    {id:"puzzle",  no:"07", name:"数字华容道", badge:"PUZZLE",  desc:"移动数字方块，把 1–15 按顺序排回原位。",       start:startPuzzle},
+    {id:"shooter", no:"08", name:"太空保卫战", badge:"SHOOTER", desc:"左右移动飞船自动开火，尽可能多击落敌机。",     start:startShooter}
+  ];
+
+  /* =========================================================
+     首页渲染与切换
+     ========================================================= */
+  var gridEl = document.getElementById("grid");
+  var homeEl = document.getElementById("home");
+  var stageEl = document.getElementById("stage");
+  var mountEl = document.getElementById("gameMount");
+  var gameNoEl = document.getElementById("gameNo");
+  var gameNameEl = document.getElementById("gameName");
+  var backBtn = document.getElementById("backBtn");
+  var restartBtn = document.getElementById("restartBtn");
+
+  var activeHost = null;
+  var activeGame = null;
+
+  function renderCards(){
+    GAMES.forEach(function(g, i){
+      var card = document.createElement("article");
+      card.className = "card";
+      card.setAttribute("role", "button");
+      card.setAttribute("tabindex", "0");
+      card.style.setProperty("--card", PALETTE[i % PALETTE.length]);
+      card.innerHTML =
+        '<div class="card-top">' +
+          '<span class="card-no">' + g.no + '</span>' +
+          '<span class="card-badge">' + g.badge + '</span>' +
+        '</div>' +
+        '<h3>' + g.name + '</h3>' +
+        '<p class="card-desc">' + g.desc + '</p>' +
+        '<div class="card-cta"><span>开始游戏</span><span class="arrow">→</span></div>';
+
+      card.addEventListener("click", function(){ openGame(g); });
+      card.addEventListener("keydown", function(e){
+        if(e.key === "Enter" || e.key === " "){ e.preventDefault(); openGame(g); }
+      });
+
+      gridEl.appendChild(card);
+    });
+  }
+
+  function closeGame(){
+    if(activeHost){ activeHost.destroy(); activeHost = null; }
+    activeGame = null;
+    mountEl.innerHTML = "";
+    stageEl.classList.add("hidden");
+    homeEl.classList.remove("hidden");
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+
+  function openGame(game){
+    if(activeHost){ activeHost.destroy(); activeHost = null; }
+
+    homeEl.classList.add("hidden");
+    stageEl.classList.remove("hidden");
+
+    gameNoEl.textContent = game.no;
+    gameNameEl.textContent = game.name;
+    mountEl.innerHTML = "";
+    scoreEl.textContent = "0";
+    bestEl.textContent = store("neo_best_" + game.id) || "0";
+    infoEl.textContent = "准备中";
+
+    activeGame = game;
+    activeHost = createHost(game);
+    activeHost.root = mountEl;
+
+    try{
+      game.start(activeHost);
+    }catch(err){
+      infoEl.textContent = "加载出错";
+      console.error(err);
+    }
+
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+
+  backBtn.addEventListener("click", closeGame);
+  restartBtn.addEventListener("click", function(){
+    if(activeGame) openGame(activeGame);
   });
 
-  elLangSelect.addEventListener("change", function () {
-    var next = elLangSelect.value;
-    state.lang = I18N[next] ? next : "zh";
-    render();
-    if (state.status !== "win") {
-      elInput.focus();
-    }
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && !stageEl.classList.contains("hidden")) closeGame();
   });
 
-  elRestart.addEventListener("click", function () {
-    newRound();
-    elInput.focus();
-  });
-
-  elInput.addEventListener("input", function () {
-    if (state.status === "win") return;
-    if (state.status === "invalid") {
-      state.status = state.attempts > 0 ? "idle" : "idle";
-      render();
-    }
-  });
-
-  /* SECTION: boot */
-  newRound();
+  renderCards();
+})();
 </script>
 </body>
 </html>
