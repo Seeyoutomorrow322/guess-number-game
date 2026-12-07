@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>猜数字小游戏</title>
+<style>
+  /* SECTION: reset */
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 18px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                 "Hiragino Sans GB", "Microsoft YaHei", "Apple SD Gothic Neo",
+                 "Malgun Gothic", system-ui, sans-serif;
+    color: #1e1b4b;
+    background: linear-gradient(165deg, #eef2ff 0%, #f8f5ff 42%, #ecfeff 100%);
+    background-attachment: fixed;
+  }
+
+  /* SECTION: layout */
+  .page { width: 100%; max-width: 480px; min-width: 0; }
+  .card {
+    position: relative;
+    background: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    border-radius: 26px;
+    padding: 26px 24px 28px;
+    box-shadow: 0 28px 60px -30px rgba(49, 46, 129, 0.45),
+                0 2px 6px rgba(30, 27, 75, 0.05);
+    overflow: hidden;
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: -60% 45% 55% -25%;
+    background: radial-gradient(circle at 30% 30%, rgba(129, 140, 248, 0.35), transparent 65%);
+    pointer-events: none;
+  }
+  .card > * { position: relative; }
+
+  /* SECTION: topbar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: #4338ca;
+    background: #eef2ff;
+    border: 1px solid #ddd6fe;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .badge-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
+  }
+
+  /* SECTION: language switcher */
+  .lang {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .lang-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #64748b;
+    white-space: nowrap;
+  }
+  .select-wrap { position: relative; display: inline-flex; min-width: 0; }
+  .select-wrap select {
+    appearance: none;
+    -webkit-appearance: none;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: #3730a3;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+    padding: 9px 34px 9px 12px;
+    min-width: 0;
+    max-width: 100%;
+    cursor: pointer;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+  }
+  .select-wrap select:hover { background: #f1f5f9; border-color: #c7d2fe; }
+  .select-wrap select:focus-visible {
+    outline: none;
+    border-color: #6366f1;
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.16);
+  }
+  .select-wrap::after {
+    content: "";
+    position: absolute;
+    right: 13px;
+    top: 50%;
+    width: 8px; height: 8px;
+    margin-top: -5px;
+    border-right: 2px solid #6366f1;
+    border-bottom: 2px solid #6366f1;
+    transform: rotate(45deg);
+    pointer-events: none;
+  }
+
+  /* SECTION: heading */
+  h1 {
+    font-size: clamp(22px, 6.2vw, 27px);
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    margin: 0 0 8px;
+    font-weight: 700;
+  }
+  .subtitle {
+    margin: 0 0 22px;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #64748b;
+  }
+
+  /* SECTION: form */
+  .form {
+    display: flex;
+    gap: 10px;
+    align-items: stretch;
+    margin-bottom: 16px;
+  }
+  .input {
+    flex: 1 1 auto;
+    min-width: 0;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    color: #1e1b4b;
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 14px 16px;
+    min-height: 50px;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    -moz-appearance: textfield;
+  }
+  .input::-webkit-outer-spin-button,
+  .input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .input::placeholder { color: #a3aed0; font-weight: 500; }
+  .input:focus {
+    outline: none;
+    background: #ffffff;
+    border-color: #6366f1;
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+  }
+  .input:disabled { color: #94a3b8; background: #f1f5f9; cursor: not-allowed; }
+
+  .btn {
+    flex: 0 0 auto;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 650;
+    color: #ffffff;
+    background: linear-gradient(180deg, #6366f1, #4f46e5);
+    border: none;
+    border-radius: 14px;
+    padding: 0 22px;
+    min-height: 50px;
+    min-width: 96px;
+    cursor: pointer;
+    box-shadow: 0 10px 20px -10px rgba(79, 70, 229, 0.85);
+    transition: transform 0.14s ease, box-shadow 0.18s ease, filter 0.18s ease;
+  }
+  .btn:hover { filter: brightness(1.05); box-shadow: 0 14px 24px -10px rgba(79, 70, 229, 0.9); }
+  .btn:active { transform: translateY(1px) scale(0.99); }
+  .btn:focus-visible { outline: 3px solid rgba(99, 102, 241, 0.45); outline-offset: 2px; }
+  .btn:disabled {
+    background: #cbd5e1;
+    box-shadow: none;
+    color: #f8fafc;
+    cursor: not-allowed;
+    filter: none;
+  }
+
+  /* SECTION: feedback */
+  .feedback {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 24px;
+    margin: 0 0 14px;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: #64748b;
+    transition: color 0.2s ease;
+    word-break: break-word;
+  }
+  .feedback::before {
+    content: "";
+    flex: 0 0 auto;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.55;
+  }
+  .feedback.is-low,
+  .feedback.is-high { color: #dc2626; }
+  .feedback.is-win { color: #16a34a; }
+  .feedback.is-invalid { color: #d97706; }
+
+  /* SECTION: stats */
+  .stats {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-top: 14px;
+    border-top: 1px dashed #e2e8f0;
+  }
+  .stat-text {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #475569;
+    min-width: 0;
+  }
+  .stat-value {
+    display: inline-block;
+    min-width: 22px;
+    font-size: 17px;
+    font-weight: 700;
+    color: #4338ca;
+    text-align: center;
+  }
+  .restart {
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 650;
+    color: #4338ca;
+    background: #eef2ff;
+    border: 1px solid #ddd6fe;
+    border-radius: 11px;
+    padding: 10px 16px;
+    min-height: 42px;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+  }
+  .restart:hover { background: #e0e7ff; border-color: #c7d2fe; }
+  .restart:active { transform: translateY(1px); }
+  .restart:focus-visible { outline: 3px solid rgba(99, 102, 241, 0.4); outline-offset: 2px; }
+  .restart[hidden] { display: none; }
+
+  /* SECTION: animation */
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+  @keyframes pop {
+    0% { transform: scale(0.97); }
+    55% { transform: scale(1.02); }
+    100% { transform: scale(1); }
+  }
+  .shake { animation: shake 0.36s ease; }
+  .pop { animation: pop 0.42s ease; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shake, .pop { animation: none; }
+  }
+
+  /* SECTION: responsive */
+  @media (max-width: 420px) {
+    .card { padding: 22px 18px 24px; border-radius: 22px; }
+    .form { flex-wrap: wrap; }
+    .input { flex: 1 1 100%; }
+    .btn { flex: 1 1 100%; width: 100%; min-width: 0; }
+    .topbar { gap: 10px; }
+    .lang { margin-left: auto; }
+  }
+</style>
+</head>
+<body>
+  <!-- SECTION: layout -->
+  <div class="page">
+    <main class="card">
+
+      <!-- SECTION: topbar -->
+      <div class="topbar">
+        <span class="badge"><span class="badge-dot"></span><span id="rangeBadge">1 – 100</span></span>
+
+        <!-- SECTION: language switcher -->
+        <div class="lang">
+          <label class="lang-label" for="langSelect" id="langLabel">语言</label>
+          <span class="select-wrap">
+            <select id="langSelect" aria-label="语言 / Language / 언어">
+              <option value="zh">中文</option>
+              <option value="en">English</option>
+              <option value="ko">한국어</option>
+            </select>
+          </span>
+        </div>
+      </div>
+
+      <!-- SECTION: heading -->
+      <h1 id="title">猜数字小游戏</h1>
+      <p class="subtitle" id="subtitle">我心里想好了一个 1 到 100 之间的整数，看看你需要几次才能猜中。</p>
+
+      <!-- SECTION: form -->
+      <form class="form" id="guessForm" novalidate>
+        <input
+          class="input"
+          id="guessInput"
+          type="number"
+          inputmode="numeric"
+          min="1"
+          max="100"
+          step="1"
+          autocomplete="off"
+          placeholder="输入 1-100 之间的数字"
+          aria-describedby="feedback">
+        <button class="btn" id="submitBtn" type="submit">提交</button>
+      </form>
+
+      <!-- SECTION: feedback -->
+      <p class="feedback" id="feedback" role="status" aria-live="polite">输入一个数字，开始你的第一次猜测。</p>
+
+      <!-- SECTION: stats -->
+      <div class="stats">
+        <p class="stat-text" id="attemptsText">已猜次数：<span class="stat-value" id="attemptsValue">0</span> 次</p>
+        <button class="restart" id="restartBtn" type="button" hidden>再玩一次</button>
+      </div>
+
+    </main>
+  </div>
+
+<script>
+  /* SECTION: i18n dictionary */
+  var I18N = {
+    zh: {
+      htmlLang: "zh-CN",
+      pageTitle: "猜数字小游戏",
+      langLabel: "语言",
+      title: "猜数字小游戏",
+      subtitle: "我心里想好了一个 1 到 100 之间的整数，看看你需要几次才能猜中。",
+      placeholder: "输入 1-100 之间的数字",
+      submit: "提交",
+      idle: "输入一个数字，开始你的第一次猜测。",
+      low: "数字小了，请重新输入",
+      high: "数字大了，请重新输入",
+      win: "恭喜你猜对了！",
+      invalid: "请输入 1-100 之间的整数",
+      attempts: "已猜次数：{n} 次",
+      restart: "再玩一次"
+    },
+    en: {
+      htmlLang: "en",
+      pageTitle: "Guess the Number",
+      langLabel: "Language",
+      title: "Guess the Number",
+      subtitle: "I've picked a whole number between 1 and 100. How many guesses will it take you?",
+      placeholder: "Enter a number from 1 to 100",
+      submit: "Submit",
+      idle: "Type a number to make your first guess.",
+      low: "Too small — try again",
+      high: "Too large — try again",
+      win: "Congratulations, you got it!",
+      invalid: "Please enter a whole number between 1 and 100",
+      attempts: "Guesses: {n}",
+      restart: "Play again"
+    },
+    ko: {
+      htmlLang: "ko",
+      pageTitle: "숫자 맞히기",
+      langLabel: "언어",
+      title: "숫자 맞히기",
+      subtitle: "1부터 100 사이의 숫자를 하나 정했어요. 몇 번 만에 맞힐 수 있을까요?",
+      placeholder: "1~100 사이의 숫자를 입력하세요",
+      submit: "제출",
+      idle: "숫자를 입력해서 첫 번째 추측을 시작해 보세요.",
+      low: "숫자가 작아요. 다시 입력해 주세요",
+      high: "숫자가 커요. 다시 입력해 주세요",
+      win: "축하합니다! 정답이에요!",
+      invalid: "1부터 100 사이의 정수를 입력해 주세요",
+      attempts: "시도 횟수: {n}회",
+      restart: "다시 하기"
+    }
+  };
+
+  /* SECTION: state */
+  var MIN = 1;
+  var MAX = 100;
+  var state = {
+    lang: "zh",
+    target: 0,
+    attempts: 0,
+    status: "idle"
+  };
+
+  /* SECTION: elements */
+  var elTitle = document.getElementById("title");
+  var elSubtitle = document.getElementById("subtitle");
+  var elLangLabel = document.getElementById("langLabel");
+  var elLangSelect = document.getElementById("langSelect");
+  var elInput = document.getElementById("guessInput");
+  var elSubmit = document.getElementById("submitBtn");
+  var elFeedback = document.getElementById("feedback");
+  var elAttemptsText = document.getElementById("attemptsText");
+  var elAttemptsValue = document.getElementById("attemptsValue");
+  var elRestart = document.getElementById("restartBtn");
+  var elForm = document.getElementById("guessForm");
+
+  function t(key) {
+    var dict = I18N[state.lang] || I18N.zh;
+    return dict[key];
+  }
+
+  /* SECTION: render */
+  function render() {
+    var dict = I18N[state.lang] || I18N.zh;
+
+    document.documentElement.lang = dict.htmlLang;
+    document.title = dict.pageTitle;
+
+    elLangLabel.textContent = dict.langLabel;
+    elTitle.textContent = dict.title;
+    elSubtitle.textContent = dict.subtitle;
+    elInput.placeholder = dict.placeholder;
+    elSubmit.textContent = dict.submit;
+    elRestart.textContent = dict.restart;
+
+    elAttemptsValue.textContent = String(state.attempts);
+    var attemptsNode = document.getElementById("attemptsText");
+    var template = dict.attempts;
+    var parts = template.split("{n}");
+    attemptsNode.textContent = parts[0];
+    attemptsNode.appendChild(elAttemptsValue);
+    attemptsNode.appendChild(document.createTextNode(parts[1] || ""));
+
+    elFeedback.className = "feedback" + statusClass(state.status);
+    elFeedback.textContent = messageFor(state.status);
+
+    var finished = state.status === "win";
+    elInput.disabled = finished;
+    elSubmit.disabled = finished;
+    elRestart.hidden = !finished;
+  }
+
+  function statusClass(status) {
+    if (status === "low") return " is-low";
+    if (status === "high") return " is-high";
+    if (status === "win") return " is-win";
+    if (status === "invalid") return " is-invalid";
+    return "";
+  }
+
+  function messageFor(status) {
+    if (status === "low") return t("low");
+    if (status === "high") return t("high");
+    if (status === "win") return t("win") + " " + t("attempts").replace("{n}", String(state.attempts));
+    if (status === "invalid") return t("invalid");
+    return t("idle");
+  }
+
+  /* SECTION: game logic */
+  function newRound() {
+    state.target = Math.floor(Math.random() * (MAX - MIN + 1)) + MIN;
+    state.attempts = 0;
+    state.status = "idle";
+    elInput.value = "";
+    elInput.disabled = false;
+    elSubmit.disabled = false;
+    elRestart.hidden = true;
+    elFeedback.classList.remove("pop");
+    render();
+  }
+
+  function playEffect(name) {
+    elFeedback.classList.remove("shake", "pop");
+    /* 强制重排，确保同一动画可重复触发 */
+    void elFeedback.offsetWidth;
+    elFeedback.classList.add(name);
+  }
+
+  function submitGuess() {
+    if (state.status === "win") return;
+
+    var raw = (elInput.value || "").trim();
+    var num = Number(raw);
+    var valid = raw !== "" && /^\d+$/.test(raw) && num >= MIN && num <= MAX;
+
+    if (!valid) {
+      state.status = "invalid";
+      render();
+      playEffect("shake");
+      elInput.focus();
+      elInput.select();
+      return;
+    }
+
+    state.attempts += 1;
+
+    if (num < state.target) {
+      state.status = "low";
+      render();
+      playEffect("shake");
+      elInput.focus();
+      elInput.select();
+      return;
+    }
+
+    if (num > state.target) {
+      state.status = "high";
+      render();
+      playEffect("shake");
+      elInput.focus();
+      elInput.select();
+      return;
+    }
+
+    state.status = "win";
+    render();
+    playEffect("pop");
+    elRestart.focus();
+  }
+
+  /* SECTION: events */
+  elForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+    submitGuess();
+  });
+
+  elLangSelect.addEventListener("change", function () {
+    var next = elLangSelect.value;
+    state.lang = I18N[next] ? next : "zh";
+    render();
+    if (state.status !== "win") {
+      elInput.focus();
+    }
+  });
+
+  elRestart.addEventListener("click", function () {
+    newRound();
+    elInput.focus();
+  });
+
+  elInput.addEventListener("input", function () {
+    if (state.status === "win") return;
+    if (state.status === "invalid") {
+      state.status = state.attempts > 0 ? "idle" : "idle";
+      render();
+    }
+  });
+
+  /* SECTION: boot */
+  newRound();
+</script>
+</body>
+</html>
