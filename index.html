@@ -42,6 +42,15 @@ button{font-family:inherit;font-weight:900;color:var(--ink)}
 
 .shell{max-width:1120px;margin:0 auto;padding:24px 18px 56px}
 
+/* 进入游戏后收起首页大标题，把纵向空间让给棋盘 */
+body.playing .hero{display:none}
+body.playing footer{display:none}
+body.playing .shell{padding-top:10px;padding-bottom:10px}
+body.playing .hint{margin-top:8px;font-size:10.5px;line-height:1.5;padding:6px 9px}
+body.playing .tet-keys{gap:6px;margin-top:9px}
+body.playing .tet-keys .btn{padding:8px 10px;font-size:11px}
+body.playing .dpad{margin-top:9px;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,42px);gap:6px}
+
 /* ============ HERO ============ */
 .hero{
   position:relative;
@@ -268,21 +277,29 @@ button{font-family:inherit;font-weight:900;color:var(--ink)}
   background:#fff;
   box-shadow:inset 0 0 0 4px #fff;
   padding:16px;
+  --board-h:60vh;
 }
-.board-wrap{display:flex;justify-content:center}
+.board-wrap{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:0;
+  flex:1 1 auto;
+}
 
 /* canvas */
 .cv{
   display:block;
-  width:100%;
-  max-width:400px;
+  width:auto;
   height:auto;
+  max-width:min(100%, 400px, var(--board-w, 400px));
+  max-height:var(--board-h);
   border:var(--bd);
   background:var(--paper);
   touch-action:none;
   image-rendering:pixelated;
 }
-.cv-narrow{max-width:300px}
+.cv-narrow{max-width:min(100%, 300px, var(--board-w, 300px))}
 
 /* hint */
 .hint{
@@ -338,7 +355,7 @@ button{font-family:inherit;font-weight:900;color:var(--ink)}
   display:grid;
   grid-template-columns:repeat(4,1fr);
   gap:8px;
-  width:min(100%,380px);
+  width:min(100%, 380px, var(--board-h));
   margin:0 auto;
   background:var(--ink);
   border:var(--bd);
@@ -361,7 +378,7 @@ button{font-family:inherit;font-weight:900;color:var(--ink)}
   display:grid;
   grid-template-columns:repeat(9,1fr);
   gap:4px;
-  width:min(100%,360px);
+  width:min(100%, 360px, var(--board-h));
   margin:0 auto;
   background:var(--ink);
   border:var(--bd);
@@ -403,7 +420,7 @@ button{font-family:inherit;font-weight:900;color:var(--ink)}
   display:grid;
   grid-template-columns:repeat(4,1fr);
   gap:8px;
-  width:min(100%,360px);
+  width:min(100%, 360px, var(--board-h));
   margin:0 auto;
   background:var(--ink);
   border:var(--bd);
@@ -435,7 +452,7 @@ button{font-family:inherit;font-weight:900;color:var(--ink)}
   display:grid;
   grid-template-columns:repeat(4,1fr);
   gap:8px;
-  width:min(100%,360px);
+  width:min(100%, 360px, var(--board-h));
   margin:0 auto;
   background:var(--ink);
   border:var(--bd);
@@ -2022,12 +2039,48 @@ footer{
     mountEl.innerHTML = "";
     stageEl.classList.add("hidden");
     homeEl.classList.remove("hidden");
+    document.body.classList.remove("playing");
     window.scrollTo({top:0, behavior:"smooth"});
+  }
+
+  /* 按可视高度计算棋盘最大高度，保证一屏内可玩 */
+  function fitBoard(){
+    var mount = mountEl;
+    if(!mount || !mount.offsetParent){ return; }
+
+    var viewportH = window.innerHeight;
+    var top = mount.getBoundingClientRect().top;
+
+    /* 统计棋盘之外、占据纵向空间的内容 */
+    var reserved = 18;
+    var hint = mount.querySelector(".hint");
+    if(hint){ reserved += Math.min(hint.offsetHeight, 56) + 8; }
+    var keys = mount.querySelector(".tet-keys, .dpad");
+    if(keys){ reserved += keys.offsetHeight + 9; }
+    var extra = Array.prototype.filter.call(mount.children, function(n){
+      return n !== hint && n !== keys && !n.classList.contains("board-wrap") &&
+             !n.classList.contains("board2048") && !n.classList.contains("ms-grid") &&
+             !n.classList.contains("mem-grid") && !n.classList.contains("puz-grid");
+    });
+    extra.forEach(function(n){ reserved += n.offsetHeight + 6; });
+
+    var avail = viewportH - top - reserved - 52;   /* 安全余量，避免按钮换行或取整误差导致溢出 */
+    if(avail < 200) avail = 200;
+
+    mount.style.setProperty("--board-h", Math.round(avail) + "px");
+
+    var cv = mount.querySelector("canvas");
+    if(cv){
+      var ratio = cv.height / cv.width;            /* 高 / 宽 */
+      var maxByH = avail / ratio;                  /* 高度受限时的最大宽度 */
+      mount.style.setProperty("--board-w", Math.round(Math.min(maxByH, 420)) + "px");
+    }
   }
 
   function openGame(game){
     if(activeHost){ activeHost.destroy(); activeHost = null; }
 
+    document.body.classList.add("playing");
     homeEl.classList.add("hidden");
     stageEl.classList.remove("hidden");
 
@@ -2049,6 +2102,8 @@ footer{
       console.error(err);
     }
 
+    fitBoard();
+    requestAnimationFrame(function(){ fitBoard(); });
     window.scrollTo({top:0, behavior:"smooth"});
   }
 
@@ -2060,6 +2115,14 @@ footer{
   document.addEventListener("keydown", function(e){
     if(e.key === "Escape" && !stageEl.classList.contains("hidden")) closeGame();
   });
+
+  var fitTimer = null;
+  function scheduleFit(){
+    if(fitTimer) clearTimeout(fitTimer);
+    fitTimer = setTimeout(fitBoard, 120);
+  }
+  window.addEventListener("resize", scheduleFit);
+  window.addEventListener("orientationchange", scheduleFit);
 
   renderCards();
 })();
